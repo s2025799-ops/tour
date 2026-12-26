@@ -69,7 +69,7 @@ else{add(L-.04,h-.02,.09,c,h/2,0,mat(o.c||0x6b4a36));add(.22,.9,.11,s*(L-.45),1.
 for(const e of[-.09,.09])add(.07,.34,.05,s*(L-.16),1.15,e,mat(0xb9c0c8));
 S.add(g);d.leaves.push({g,s,along,slide:o.slide,L,x0:g.position.x,z0:g.position.z,r0:g.rotation.y})}doors.push(d)}
 function tapDoor(e){const r=el.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},C);ray.far=7;
-const hit1=ray.intersectObjects([...doors.flatMap(d=>d.leaves.map(l=>l.g)),...lifts],true)[0];if(!hit1)return;if(hit1.object.userData.lift!==undefined)return openLift(hit1.object.userData.lift);const d=hit1.object.userData.door,b=d.solid;if(Math.abs(b[2]-py)>2.5)return;
+const hit1=ray.intersectObjects([...doors.flatMap(d=>d.leaves.map(l=>l.g)),...lifts],true)[0];if(!hit1)return;const sec=hit1.object.userData.secret;if(sec)return useSecret(sec);if(hit1.object.userData.lift!==undefined)return openLift(hit1.object.userData.lift);const d=hit1.object.userData.door,b=d.solid;if(Math.abs(b[2]-py)>2.5)return;
 if(d.open&&px>b[0]-.5&&px<b[1]+.5&&pz>b[4]-.5&&pz<b[5]+.5&&Math.abs(py-b[2])<2)return;d.open^=1;b[3]=d.open?-1e9:d.top;sfx('door')}
 function moveDoors(dt){for(const d of doors){d.t+=(d.open-d.t)*Math.min(1,dt*7);for(const l of d.leaves){if(l.slide){const k=-l.s*l.L*.95*d.t;l.g.position.x=l.x0+(l.along?k:0);l.g.position.z=l.z0+(l.along?0:k)}else l.g.rotation.y=l.r0+l.s*d.t*1.75}}}
 function sign(t,x,y,z,w,h,ry=0,bg='#fff',fg='#14213d',vert){const c=document.createElement('canvas');c.width=vert?128:1024;c.height=vert?1024:Math.round(1024*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
@@ -431,9 +431,19 @@ C(.8,2,std2({color:0xe8ecef,roughness:.3}),-10.2,Y+1.25,-10.8);solid(-10.2,-10.8
 box(-12.5,Y,-3.5,7.6,.5,3.8,0x777c84,true);sign('アンテナ台',-12.5,Y+.28,-1.58,2,.3);
 for(const[x,h]of[[-14.8,7],[-12.5,9],[-10,5.5]]){beam([x,Y+.5,-3.5],[x,Y+h,-3.5],.09,0xb9c0c8);for(const[a,b]of[[-1,-1],[1,-1],[0,1.2]])beam([x,Y+h*.7,-3.5],[x+a,Y+.5,-3.5+b],.015,0x555555);for(const a of[0,2.1,4.2])B(.18,1.2,.08,std2({color:0xf1ede4}),x+Math.sin(a)*.3,Y+h-.8,-3.5+Math.cos(a)*.3).rotation.y=a;B(.12,.12,.12,flat(0xff2a1a),x,Y+h+.1,-3.5)}
 const dish=put(new THREE.SphereGeometry(.8,24,12,0,7,0,.9),std2({color:0xf1ede4,side:THREE.DoubleSide,roughness:.4}),-11.3,Y+2,-2.6);dish.rotation.x=-2.1;
-/* キニスンナ0号 */
-hut(-4.2,4.2,-4.4,-1.8,2.5,0x3b6e8f,[0]);sign('キニスンナ0号',-2.6,Y+1.6,-1.69,2.8,.5);sign('キニスンナ0号',2.6,Y+1.6,-1.69,2.8,.5);for(let x=-4;x<=4;x+=.5)if(Math.abs(x)>1)B(.08,2.4,.05,std2({color:0x2d566f,metalness:.6}),x,Y+1.2,-4.5);
-box(-3,Y,-3.6,1.4,.9,.8,0x15171c,true);for(let i=0;i<8;i++)B(.08,.08,.02,flat([0x35e07a,0xffb347,0x39a0ff][i%3]),-3.5+i*.14,Y+.7,-3.18);
+/* キニスンナ0号 (原画: 黄色い本体・黒い大レンズ・赤い玉のアンテナ) */
+{const Z=-3.4,X=p=>(p-1118)/120,H=p=>Y+(1170-p)/120;
+const poly=(pts,color,z,d)=>{const sh=new THREE.Shape(pts.map(([a,b])=>new THREE.Vector2(X(a),H(b)-Y)));const o=put(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),std2({color:new THREE.Color(color).convertSRGBToLinear(),roughness:.35,metalness:.25}),0,Y,z-d);
+pts.forEach(([a,b],n)=>{const[c,e]=pts[(n+1)%pts.length];beam([X(a),H(b),z+.02],[X(c),H(e),z+.02],.035,0x111111)})};
+poly([[850,1170],[770,950],[745,795],[840,720],[945,595],[1318,595],[1400,720],[1495,795],[1470,950],[1390,1170]],0xfdd12f,Z,1.5);
+poly([[945,598],[1318,598],[1298,830],[1180,780],[1060,768],[940,850]],0xd29d00,Z+.12,.14);
+for(const[a,b]of[[[[610,810],[750,800],[775,950],[850,1090],[598,1090]],[[620,1090],[850,1090],[850,1170],[625,1170]]],[[[1497,788],[1642,788],[1630,890],[1655,1085],[1420,1085],[1470,950]],[[1420,1085],[1685,1082],[1685,1170],[1400,1170]]]]){poly(a,0xf8fada,Z-.15,1.1);poly(b,0xf8fada,Z-.1,1.1)}
+for(const x of[665,715,765,805,1455,1495,1545,1605,1655])beam([X(x),H(1090),Z-.06],[X(x+8),H(1170),Z-.06],.025,0x111111);
+const disc=(px,py2,r,c,z,m)=>{const o=put(new THREE.CylinderGeometry(r,r,.2,48),m||std2({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.15,metalness:.4}),X(px),H(py2),z);o.rotation.x=Math.PI/2};
+disc(1118,975,1.92,0xd29d00,Z+.15);disc(1118,975,1.67,0x020202,Z+.24);disc(1105,980,.43,0xfdd12f,Z+.33);disc(1100,985,.25,0x111111,Z+.4);disc(1112,985,.07,0xffffff,Z+.48,flat(0xffffff));
+for(const x of[1122,1143])beam([X(x),H(598),Z-.5],[X(x-6),H(415),Z-.5],.035,0x111111);
+const ball=put(new THREE.SphereGeometry(.27,24,16),std2({color:0xff2233,roughness:.2,emissive:0x550008}),X(1128),H(380),Z-.5);ball.scale.y=1.4;
+solids.push([-4.5,4.8,Y,Y+5,Z-1.6,Z+.35]);sign('キニスンナ0号  ▶本体をタップで照射',0,Y+.35,Z+.55,3.4,.3,0,'#111','#fdd12f')}
 /* 正面の植栽帯 */
 for(let x=-16;x<=16;x+=2.3){box(x,28.2,-.65,1.8,.45,.6,0x6b4a36,true);for(let i=0;i<5;i++)put(new THREE.IcosahedronGeometry(.42,1),mat(i%2?0x3f7d3a:0x5a9143),x-.6+i*.3,28.85+(i%2)*.25,-.65)}
 /* 太陽光発電(棟屋の上と後方) */
@@ -561,11 +571,34 @@ sign('社員寮はこの奥 →',28.6,1.6,.2,1.8,.4,0,'#23306b','#fff');
 for(let x=-22;x<=-15;x+=1.4){for(const z of[-24.6,-25.8]){const t=new THREE.Mesh(new THREE.TorusGeometry(.38,.04,8,24),mat(0x15171c));t.position.set(x,.42,z);t.rotation.y=Math.PI/2;S.add(t)}B(x,.6,-25.2,.06,.06,1.2,0xc8322b)}B(-18.5,2.4,-25.2,9,.1,2.6,TRIM);for(const x of[-22.8,-14.2])B(x,0,-25.2,.12,2.4,.12,STEEL,true);
 for(const x of[-16,-13.8,18,21,24]){B(x,0,-31,.35,2.2,.35,0x4a2f22,true);for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.8,1),mat(i%2?0x3f7d3a:0x5a9143));m.position.set(x+Math.sin(i*2.4)*.8,2.6+i*.17,-31+Math.cos(i*2.4)*.8);S.add(m)}}
 for(let i=0;i<5;i++)B(19+i*.55,.9,-21,.5,.4,.3,0x9a9a96);B(20.1,0,-21,.1,.9,.1,STEEL,true)}
+/* 隠し部屋: 停電中だけ、305号室の床下から地下工房へ */
+function fire(){if(Math.abs(py-28)>1||firing)return;firing=true;const say=t=>document.getElementById('where').textContent=t;say('キニスンナ0号 充填中…');
+if(ac&&soundOn){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(80,t);o.frequency.exponentialRampToValueAtTime(1400,t+1.6);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2.6)}
+setTimeout(()=>{const ray=new THREE.Mesh(new THREE.CylinderGeometry(2.2,.45,60,32,1,true),new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));ray.rotation.x=Math.PI/2;ray.position.set(0,29.8,27);S.add(ray);const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#fffbe0;pointer-events:none;transition:opacity 1.8s;z-index:3';V.append(fl);setTimeout(()=>fl.style.opacity=0,100);
+say('当社への負の感情を消去しました');setTimeout(()=>{S.remove(ray);fl.remove();say('…何かありましたっけ？');firing=false},2400)},1600)}
+let firing=false;
+function useSecret(k){if(k==='fire')return fire();const say=t=>document.getElementById('where').textContent=t;
+if(k==='down'){if(Math.abs(py-6.4)>1)return;if(!blackout){say('床板が少し浮いている…今は開かない');return}px=9;pz=-24;py=-12;yaw=0;pitch=-.1;say('？？？')}else{if(py>-10)return;px=9.6;pz=-25.5;py=6.4;yaw=0;pitch=-.4;say('305号室')}sfx('door')}
+{const hot=(k,x,y,z,w,h,d)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(0x555555));o.position.set(x,y,z);o.visible=false;o.userData.secret=k;S.add(o);lifts.push(o)};
+hot('fire',0,30.2,-3.1,4,4,.3);box(9.6,6.445,-27.5,1.3,.015,1.3,0x15171c);box(9.6,6.455,-27.5,1.16,.015,1.16,0x6b4a36);box(9.6,6.47,-27.1,.3,.03,.08,0xb9c0c8);hot('down',9.6,6.55,-27.5,1.3,.2,1.3);
+const i0=S.children.length,Y=-12,cx=9,cz=-27;
+box(cx,Y-.2,cz,10,.2,10,0x6b4a36);box(cx,Y+3.6,cz,10,.2,10,0x4a2f22);for(const z of[-32,-22])box(cx,Y,z,10,3.6,.3,0x8a3f32,true);for(const x of[4,14])box(x,Y,cz,.3,3.6,10,0x8a3f32,true);
+for(let z=-31;z<-22;z+=2.2)box(cx,Y+3.4,z,9.8,.2,.25,0x4a2f22);
+box(9,Y+.8,-30.4,2.6,.1,1.2,0x4a2f22,true);for(const a of[-1.2,1.2])box(9+a,Y,-30.4,.12,.8,1,0x4a2f22);box(9,Y,-29,.6,.5,.6,0x6b4a36,true);
+const paper=(w,h,x,y,z,ry,lines,bg='#e8dcc0')=>{art(w,h,x,y,z,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle='#2b1d10';g.font='15px serif';lines.forEach((t,i)=>g.fillText(t,W/2,H*(i+1)/(lines.length+1)))}).rotation.y=ry};
+paper(2.6,1.5,9,Y+2.2,-31.82,0,['キニスンナ0号 設計図','【政府秘密裏・持出厳禁】','製品不祥事の当事者に光線を照射し','当社への負の感情を丸ごと消し去る']);
+paper(1.6,1.2,4.18,Y+1.9,-27,Math.PI/2,['開発日誌','一日目　動かない','三十日目　まだ動かない','百日目　光線が出た','なぜ泣いたか誰も覚えていない']);
+paper(1.6,.9,13.82,Y+1.9,-27,-Math.PI/2,['開業5周年の日まで','この箱を開けないこと']);
+box(12.6,Y,-27,1,.7,1.4,0xc9a14a,true);box(12.6,Y+.7,-27,1.06,.16,1.46,0x8a3f32);box(12.07,Y+.45,-27,.06,.25,.2,0xb9c0c8);
+box(5.6,Y,-30.6,1.4,1,1,0x3b6e8f,true);box(5.6,Y+1,-30.6,1,.6,.8,0x9a9a96);for(const a of[-.25,.25]){box(5.6+a,Y+1.3,-30.18,.18,.18,.04,flat(0xffb347))}box(5.6,Y+1.6,-30.6,.08,.5,.08,0xb9c0c8);box(5.6,Y+2.1,-30.6,.2,.2,.2,flat(0xff5533));
+for(const x of[8.6,9.4])box(x,Y,-22.35,.08,3.5,.08,0xc9a574);for(let y=.3;y<3.4;y+=.35)box(9,Y+y,-22.35,.8,.06,.06,0xc9a574);paper(1.2,.3,9,Y+2.6,-22.45,Math.PI,['はしごをタップで戻る']);hot('up',9,Y+1.6,-22.4,1.2,3,.3);
+box(9,Y+3,-27,.25,.3,.25,bulb);
+S.children.slice(i0).forEach(o=>o.traverse(c=>{if(!c.userData.secret)c.userData.floor=11}))}
 /* 軽量化1: 照明は3個だけにして、プレイヤーに付いて動かす */
 const extra=[];S.traverse(o=>{if(o.isPointLight&&!lights.slice(0,3).includes(o))extra.push(o)});extra.forEach(o=>o.parent.remove(o));lights.length=Math.min(lights.length,3);
 /* 軽量化2: 物を階ごとに分け、同じ素材は1つにまとめる */
-const levels=[...Array(11)].map(()=>{const g=new THREE.Group();S.add(g);return g}),shell=new THREE.Group();S.add(shell);
-function levelOf(o){if(o.userData.floor!==undefined)return o.userData.floor;const b=new THREE.Box3().setFromObject(o);if(b.min.y>=27.7&&b.max.x<19&&b.min.x>-19&&b.min.z>-17&&b.max.z<1)return 7;
+const levels=[...Array(12)].map(()=>{const g=new THREE.Group();S.add(g);return g}),shell=new THREE.Group();S.add(shell);
+function levelOf(o){if(o.userData.floor!==undefined)return o.userData.floor;const b=new THREE.Box3().setFromObject(o);if(b.min.y>=27.9&&b.max.x<19&&b.min.x>-19&&b.min.z>-17&&b.max.z<1)return 7;
 if(o.material===glass||b.min.x<-29.9||b.max.x>27.9||b.min.z<-15.9||b.max.z>-.08)return -1;const f=Math.floor((b.min.y+.05)/4);return f>=0&&f<7&&b.max.y<=f*4+4.02?f:-1}
 S.updateMatrixWorld(true);
 const keep=new Set(lifts);doors.filter(d=>d.solid[4]>-17).forEach(d=>d.leaves.forEach(l=>l.g.traverse(o=>keep.add(o))));
@@ -579,23 +612,24 @@ doors.forEach(d=>d.leaves.forEach(l=>levels[Math.max(0,Math.min(7,Math.round(d.s
 /* 軽量化3: 今いる階だけ描画。影は変化した時だけ計算 */
 R.shadowMap.autoUpdate=false;let state='';
 function cull(){const inside=px>-30&&px<28&&pz>-16&&pz<0,stair=stairY(px,pz)!==null;
-const vis=levels.map((g,f)=>f>7?pz<-19&&pz>-34&&Math.abs(px)<13&&Math.round(py/3.2)===f-8:pz<-17?f===0||f===7:stair?Math.abs(f*4-py)<4.5:inside||py>2?f===Math.round(py/4):f===0||f===7);
+const vis=levels.map((g,f)=>f===11?py<-1:py<-1?false:f>7?pz<-19&&pz>-34&&Math.abs(px)<13&&Math.round(py/3.2)===f-8:pz<-17?f===0||f===7:stair?Math.abs(f*4-py)<4.5:inside||py>2?f===Math.round(py/4):f===0||f===7);
 const key=vis.join();if(key!==state){state=key;levels.forEach((g,f)=>g.visible=vis[f]);R.shadowMap.needsUpdate=true}
 [[-5,-3],[5,-3],[0,4]].forEach(([x,z],i)=>lights[i]&&lights[i].position.set(px+x,py+3.2,pz+z))}
 /* 音: sound/ フォルダの mp3 を読み込む(無いファイルは無音) */
-const errors=[],VOL={bgm:.3,step:.6,door:.8,'ambient-in':.5,'ambient-out':.5},buf={},gains={};let ac=null,soundOn=false,walked=0,lx=px,lz=pz;
+const noiseFiles=[],errors=[],VOL={bgm:.3,step:.6,door:.8,'ambient-in':.5,'ambient-out':.5},buf={},gains={};let ac=null,soundOn=false,walked=0,lx=px,lz=pz;
 const sb=document.createElement('button');sb.textContent='音 OFF';document.getElementById('tm').append(sb);
 function sfx(n,rate=1){if(!soundOn||!buf[n])return;const a=ac.createBufferSource(),g=ac.createGain();a.buffer=buf[n];a.playbackRate.value=rate;g.gain.value=VOL[n];a.connect(g).connect(ac.destination);a.start()}
-async function loadSound(){const names=Object.keys(VOL);await Promise.all(names.map(async n=>{try{let r;for(const dir of['sound/','tour/sound/','']){r=await fetch(dir+n+'.mp3');if(r.ok)break}if(!r.ok){errors.push(n+'.mp3 が見つからない');return}const d=await r.arrayBuffer();buf[n]=await new Promise((ok,ng)=>ac.decodeAudioData(d,ok,ng));if(n=='bgm'||n.startsWith('ambient')){const a=ac.createBufferSource(),g=ac.createGain();a.buffer=buf[n];a.loop=true;g.gain.value=0;a.connect(g).connect(ac.destination);a.start();gains[n]=g}}catch(e){errors.push(n+'.mp3 を読み込めない')}}));return names.filter(n=>buf[n]).length}
+async function loadSound(){const names=Object.keys(VOL);await Promise.all(names.map(async n=>{try{let r;for(const dir of['sound/','tour/sound/','']){r=await fetch(dir+n+'.mp3');if(r.ok)break}if(!r.ok){errors.push(n+'.mp3 が見つからない');return}const d=await r.arrayBuffer();buf[n]=await new Promise((ok,ng)=>ac.decodeAudioData(d,ok,ng));if(n=='bgm'||n.startsWith('ambient')){const a=ac.createBufferSource(),g=ac.createGain();a.buffer=buf[n];a.loop=true;g.gain.value=0;a.connect(g).connect(ac.destination);a.start();gains[n]=g}}catch(e){errors.push(n+'.mp3 を読み込めない')}}));for(const i of[1,2,3]){let ok=false;search:for(const dir of['sound/','tour/sound/',''])for(const name of['noise'+i+'.mp3','Noise'+i+'.mp3','noise'+i+'.MP3','noise_'+i+'.mp3','noise'+i+'.m4a','noise'+i+'.wav']){try{const r=await fetch(dir+name);if(!r.ok)continue;const d=await r.arrayBuffer();noiseFiles.push(await new Promise((y,n)=>ac.decodeAudioData(d,y,n)));ok=true;break search}catch(e){errors.push(name+' を読み込めない')}}if(!ok)errors.push('noise'+i+'.mp3 が使えない')}
+return names.filter(n=>buf[n]).length}
 sb.onclick=async()=>{soundOn=!soundOn;sb.classList.toggle('on',soundOn);sb.textContent=soundOn?'音 ON':'音 OFF';if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep();sb.textContent='読込中';const n=await loadSound();report(n);sb.textContent=(soundOn?'音 ON ':'音 OFF ')+n+'/5'}else if(soundOn){ac.resume();beep()}else ac.suspend()};
 /* 確認音: これが聞こえれば、端末の音の出力は正常 */
 function beep(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}
-function report(n){const m=document.createElement('div');m.style.cssText='position:absolute;right:8px;top:52px;background:var(--bg);border:1px solid var(--accent);padding:8px;font-size:12px;white-space:pre;z-index:4';m.textContent=['読み込み '+n+'/5',...errors,'(タップで閉じる)'].join('\n');m.onclick=()=>m.remove();V.append(m)}
+function report(n){const m=document.createElement('div');m.style.cssText='position:absolute;right:8px;top:52px;background:var(--bg);border:1px solid var(--accent);padding:8px;font-size:12px;white-space:pre;z-index:4';m.textContent=['読み込み '+n+'/5','物音 '+noiseFiles.length+'/3',...errors,'(タップで閉じる)'].join('\n');m.onclick=()=>m.remove();V.append(m)}
 function soundTick(){const d=Math.hypot(px-lx,pz-lz);lx=px;lz=pz;if(d<1){walked+=d;if(walked>1.5){walked=0;sfx('step',.92+Math.random()*.16)}}
 if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27||pz<-23&&pz>-32&&Math.abs(px)<12,q=blackout?.35:1,want={bgm:blackout?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
 for(const n in gains)gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}
 /* 停電モード: 明かりは懐中電灯だけ、BGMを止めて時々物音 */
-let blackout=false,nextNoise=0;const noiseFiles=[],swapped=[],cache=new Map();
+let blackout=false,nextNoise=0;const swapped=[],cache=new Map();
 const torch=new THREE.SpotLight(0xfff1d6,0,24,.48,.55,1.4);torch.position.set(.25,-.2,0);torch.target.position.set(0,0,-4);C.add(torch,torch.target);S.add(C);
 const dk=document.createElement('button');dk.textContent='停電';document.getElementById('tm').append(dk);
 function setDark(on,restore=true){if(on===blackout)return;blackout=on;dk.classList.toggle('on',on);
@@ -606,7 +640,7 @@ else{swapped.forEach(([o,m])=>o.material=m);swapped.length=0;torch.intensity=0;s
 R.shadowMap.needsUpdate=true}
 dk.onclick=()=>setDark(!blackout);
 [...document.querySelectorAll('#tm button')].slice(0,3).forEach(b=>b.addEventListener('click',()=>{if(blackout)setDark(false,false)}));
-let noisesAsked=false;async function loadNoises(){if(noisesAsked||!ac)return;noisesAsked=true;for(const n of[1,2,3])try{const r=await fetch('sound/noise'+n+'.mp3');if(r.ok){const d=await r.arrayBuffer();noiseFiles.push(await new Promise((ok,ng)=>ac.decodeAudioData(d,ok,ng)))}}catch(e){}}
+async function loadNoises(){}
 /* 物音: noise1〜3.mp3 が無ければ、その場で合成する */
 function noise(){if(!soundOn||!ac)return;const t=ac.currentTime,out=ac.createGain();out.gain.value=.25+Math.random()*.5;let dest=ac.destination;if(ac.createStereoPanner){dest=ac.createStereoPanner();dest.pan.value=Math.random()*2-1;dest.connect(ac.destination)}out.connect(dest);
 if(noiseFiles.length){const a=ac.createBufferSource();a.buffer=noiseFiles[Math.random()*noiseFiles.length|0];a.connect(out);a.start();return}
