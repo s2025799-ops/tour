@@ -509,7 +509,7 @@ const car=document.createElement('div');car.id='car';car.innerHTML='<div class="
 let audio,busy=false,from=0;const wait=ms=>new Promise(r=>setTimeout(r,ms)),ind=document.getElementById('ind');
 function ding(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=1046;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.7)}catch(e){}}
 const btns=[...NAMES,'閉じる'].map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>ride(i);document.getElementById('btns').append(b);return b});
-function openLift(f){if(car.className)return;from=f;ind.textContent=NAMES[f];btns.forEach((b,i)=>b.classList.toggle('on',i==f));for(const k in keys)keys[k]=0;car.className='show';ding()}
+function openLift(f){if(car.className)return;if(blackout){document.getElementById('where').textContent='停電中:エレベーターは動きません';noise();return}from=f;ind.textContent=NAMES[f];btns.forEach((b,i)=>b.classList.toggle('on',i==f));for(const k in keys)keys[k]=0;car.className='show';ding()}
 async function ride(to){if(busy)return;if(to>7||to==from){car.className='';return}busy=true;car.className='show shut';await wait(700);for(let f=from;f!=to;){f+=Math.sign(to-f);await wait(450);ind.textContent=(to>from?'▲ ':'▼ ')+NAMES[f]}
 px=0;py=to*4;pz=to==0?-10.3:-11.8;yaw=Math.PI;pitch=0;ind.textContent=NAMES[to];document.getElementById('where').textContent=NAMES[to];ding();await wait(500);car.className='';busy=false}
 let shown=-1;function follow(){const f=Math.round(py/4);if(f!==shown&&Math.abs(py-f*4)<.05){if(shown>=0&&stairY(px,pz)!==null)document.getElementById('where').textContent=NAMES[f];shown=f}}
@@ -544,12 +544,32 @@ sb.onclick=async()=>{soundOn=!soundOn;sb.classList.toggle('on',soundOn);sb.textC
 function beep(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}
 function report(n){const m=document.createElement('div');m.style.cssText='position:absolute;right:8px;top:52px;background:var(--bg);border:1px solid var(--accent);padding:8px;font-size:12px;white-space:pre;z-index:4';m.textContent=['読み込み '+n+'/5',...errors,'(タップで閉じる)'].join('\n');m.onclick=()=>m.remove();V.append(m)}
 function soundTick(){const d=Math.hypot(px-lx,pz-lz);lx=px;lz=pz;if(d<1){walked+=d;if(walked>1.5){walked=0;sfx('step',.92+Math.random()*.16)}}
-if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27,want={bgm:VOL.bgm,'ambient-in':inside?VOL['ambient-in']:0,'ambient-out':inside?0:VOL['ambient-out']};
+if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27,q=blackout?.35:1,want={bgm:blackout?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
 for(const n in gains)gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}
+/* 停電モード: 明かりは懐中電灯だけ、BGMを止めて時々物音 */
+let blackout=false,nextNoise=0;const noiseFiles=[],swapped=[],cache=new Map();
+const torch=new THREE.SpotLight(0xfff1d6,0,24,.48,.55,1.4);torch.position.set(.25,-.2,0);torch.target.position.set(0,0,-4);C.add(torch,torch.target);S.add(C);
+const dk=document.createElement('button');dk.textContent='停電';document.getElementById('tm').append(dk);
+function setDark(on,restore=true){if(on===blackout)return;blackout=on;dk.classList.toggle('on',on);
+if(on){if(!soundOn)sb.onclick();loadNoises();nextNoise=performance.now()+4000;
+S.traverse(o=>{const m=o.material;if(!o.isMesh||!m||!m.isMeshBasicMaterial||m===sky||m===mirror)return;if(!cache.has(m))cache.set(m,new THREE.MeshStandardMaterial({map:m.map,color:m.map?0xffffff:m.color.clone().multiplyScalar(.25),transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:m.side,depthWrite:m.depthWrite,roughness:.8}));swapped.push([o,m]);o.material=cache.get(m)});
+hemi.intensity=sun.intensity=0;lights.forEach(l=>l.intensity=0);S.environment=null;glass.emissive.set(0);city.forEach(m=>m.emissiveIntensity=0);sky.color.set(0x070a12);mirror.color.set(0x05070b);torch.intensity=2.6;R.toneMappingExposure=1}
+else{swapped.forEach(([o,m])=>o.material=m);swapped.length=0;torch.intensity=0;sky.color.set(0xffffff);mirror.color.set(0xa9c4dc);if(restore)[...document.querySelectorAll('#tm button')].slice(0,3).find(b=>b.classList.contains('on')).click()}
+R.shadowMap.needsUpdate=true}
+dk.onclick=()=>setDark(!blackout);
+[...document.querySelectorAll('#tm button')].slice(0,3).forEach(b=>b.addEventListener('click',()=>{if(blackout)setDark(false,false)}));
+let noisesAsked=false;async function loadNoises(){if(noisesAsked||!ac)return;noisesAsked=true;for(const n of[1,2,3])try{const r=await fetch('sound/noise'+n+'.mp3');if(r.ok){const d=await r.arrayBuffer();noiseFiles.push(await new Promise((ok,ng)=>ac.decodeAudioData(d,ok,ng)))}}catch(e){}}
+/* 物音: noise1〜3.mp3 が無ければ、その場で合成する */
+function noise(){if(!soundOn||!ac)return;const t=ac.currentTime,out=ac.createGain();out.gain.value=.25+Math.random()*.5;let dest=ac.destination;if(ac.createStereoPanner){dest=ac.createStereoPanner();dest.pan.value=Math.random()*2-1;dest.connect(ac.destination)}out.connect(dest);
+if(noiseFiles.length){const a=ac.createBufferSource();a.buffer=noiseFiles[Math.random()*noiseFiles.length|0];a.connect(out);a.start();return}
+const tone=(f,at,len,v,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(f*.6,t+at+len);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+len);o.connect(g).connect(out);o.start(t+at);o.stop(t+at+len)};
+const kind=Math.random()*4|0;if(kind==0)tone(90,0,.7,1);else if(kind==1)for(let i=0;i<3;i++)tone(170,i*.32,.14,.8,'triangle');else if(kind==2)for(const f of[523,1187,1810,2630])tone(f,0,1.4,.12);
+else{const b=ac.createBuffer(1,ac.sampleRate*1.2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(i/d.length*3.14)*(Math.sin(i/900)>.3?1:.1);const a=ac.createBufferSource(),f=ac.createBiquadFilter();a.buffer=b;f.type='bandpass';f.frequency.value=900;a.connect(f).connect(out);a.start()}}
+function darkTick(){if(!blackout)return;const now=performance.now();torch.intensity=Math.random()<.006?.5:2.6;if(now>nextNoise){noise();nextNoise=now+7000+Math.random()*16000}}
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),k=(a,b)=>keys[a]||keys[b]?1:0;
 const f=k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),r=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),v=(k('ShiftLeft','ShiftRight')?11:5)*dt;
 const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*v;
-if(!car.className){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-30,Math.min(70,pz+dz)))}follow();cull();soundTick();
+if(!car.className){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-30,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();
 moveDoors(dt);C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
 </script></body></html>
