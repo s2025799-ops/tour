@@ -70,7 +70,7 @@ for(const e of[-.09,.09])add(.07,.34,.05,s*(L-.16),1.15,e,mat(0xb9c0c8));
 S.add(g);d.leaves.push({g,s,along,slide:o.slide,L,x0:g.position.x,z0:g.position.z,r0:g.rotation.y})}doors.push(d)}
 function tapDoor(e){const r=el.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},C);ray.far=7;
 const hit1=ray.intersectObjects([...doors.flatMap(d=>d.leaves.map(l=>l.g)),...lifts],true)[0];if(!hit1)return;if(hit1.object.userData.lift!==undefined)return openLift(hit1.object.userData.lift);const d=hit1.object.userData.door,b=d.solid;if(Math.abs(b[2]-py)>2.5)return;
-if(d.open&&px>b[0]-.5&&px<b[1]+.5&&pz>b[4]-.5&&pz<b[5]+.5&&Math.abs(py-b[2])<2)return;d.open^=1;b[3]=d.open?-1e9:d.top}
+if(d.open&&px>b[0]-.5&&px<b[1]+.5&&pz>b[4]-.5&&pz<b[5]+.5&&Math.abs(py-b[2])<2)return;d.open^=1;b[3]=d.open?-1e9:d.top;sfx('door')}
 function moveDoors(dt){for(const d of doors){d.t+=(d.open-d.t)*Math.min(1,dt*7);for(const l of d.leaves){if(l.slide){const k=-l.s*l.L*.95*d.t;l.g.position.x=l.x0+(l.along?k:0);l.g.position.z=l.z0+(l.along?0:k)}else l.g.rotation.y=l.r0+l.s*d.t*1.75}}}
 function sign(t,x,y,z,w,h,ry=0,bg='#fff',fg='#14213d',vert){const c=document.createElement('canvas');c.width=vert?128:1024;c.height=vert?1024:Math.round(1024*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
 if(vert){g.font='bold 92px sans-serif';[...t].forEach((s,i,a)=>g.fillText(s,64,(i+.5)*1024/a.length))}else{g.font=`bold ${Math.min(c.height*.65,980/t.length*1.2)}px serif`;g.fillText(t,512,c.height/2,990)}
@@ -536,10 +536,19 @@ function cull(){const inside=px>-30&&px<28&&pz>-16&&pz<0,stair=stairY(px,pz)!==n
 const vis=levels.map((g,f)=>stair?Math.abs(f*4-py)<4.5:inside||py>2?f===Math.round(py/4):f===0||f===7);
 const key=vis.join();if(key!==state){state=key;levels.forEach((g,f)=>g.visible=vis[f]);R.shadowMap.needsUpdate=true}
 [[-5,-3],[5,-3],[0,4]].forEach(([x,z],i)=>lights[i]&&lights[i].position.set(px+x,py+3.2,pz+z))}
+/* 音: sound/ フォルダの mp3 を読み込む(無いファイルは無音) */
+const VOL={bgm:.3,step:.6,door:.8,'ambient-in':.5,'ambient-out':.5},buf={},gains={};let ac=null,soundOn=false,walked=0,lx=px,lz=pz;
+const sb=document.createElement('button');sb.textContent='音 OFF';document.getElementById('tm').append(sb);
+function sfx(n,rate=1){if(!soundOn||!buf[n])return;const a=ac.createBufferSource(),g=ac.createGain();a.buffer=buf[n];a.playbackRate.value=rate;g.gain.value=VOL[n];a.connect(g).connect(ac.destination);a.start()}
+async function loadSound(){const names=Object.keys(VOL);await Promise.all(names.map(async n=>{try{const r=await fetch('sound/'+n+'.mp3');if(!r.ok)return;const d=await r.arrayBuffer();buf[n]=await new Promise((ok,ng)=>ac.decodeAudioData(d,ok,ng));if(n=='bgm'||n.startsWith('ambient')){const a=ac.createBufferSource(),g=ac.createGain();a.buffer=buf[n];a.loop=true;g.gain.value=0;a.connect(g).connect(ac.destination);a.start();gains[n]=g}}catch(e){console.warn('音を読み込めません: '+n,e)}}));return names.filter(n=>buf[n]).length}
+sb.onclick=async()=>{soundOn=!soundOn;sb.classList.toggle('on',soundOn);sb.textContent=soundOn?'音 ON':'音 OFF';if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();sb.textContent='読込中';const n=await loadSound();sb.textContent=(soundOn?'音 ON ':'音 OFF ')+n+'/5'}else if(soundOn)ac.resume();else ac.suspend()};
+function soundTick(){const d=Math.hypot(px-lx,pz-lz);lx=px;lz=pz;if(d<1){walked+=d;if(walked>1.5){walked=0;sfx('step',.92+Math.random()*.16)}}
+if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27,want={bgm:VOL.bgm,'ambient-in':inside?VOL['ambient-in']:0,'ambient-out':inside?0:VOL['ambient-out']};
+for(const n in gains)gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),k=(a,b)=>keys[a]||keys[b]?1:0;
 const f=k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),r=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),v=(k('ShiftLeft','ShiftRight')?11:5)*dt;
 const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*v;
-if(!car.className){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-30,Math.min(70,pz+dz)))}follow();cull();
+if(!car.className){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-30,Math.min(70,pz+dz)))}follow();cull();soundTick();
 moveDoors(dt);C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
 </script></body></html>
