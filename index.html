@@ -28,9 +28,10 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 <div class="p" id="pad"><button id="run">走る</button><button data-k="w" aria-label="前へ">▲</button><i></i><button data-k="a" aria-label="左へ">◀</button><button data-k="s" aria-label="後ろへ">▼</button><button data-k="d" aria-label="右へ">▶</button></div>
 <div class="p" id="help">ドアとエレベーターはタップ。階段は歩いて上り下り。ドラッグで見回す。WASD・矢印キーか右下のボタンで移動(Shiftで速く)。左のボタンで各階へ。</div>
 </div>
+<script>onerror=(m,u,l)=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:30%;background:#fff;color:#900;border:2px solid #900;padding:10px;font-size:13px;z-index:30';d.textContent='起動エラー: '+m+' / '+l+'行目';document.body.append(d)}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const V=document.getElementById('v'),R=new THREE.WebGLRenderer({antialias:true});
+const V=document.getElementById('v'),R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.25));V.prepend(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(70,1,.1,900);C.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xffffff,0x777766,.8),sun=new THREE.DirectionalLight(0xffffff,.5);sun.position.set(30,60,40);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,far:180});
@@ -73,9 +74,10 @@ const hit1=ray.intersectObjects([...doors.flatMap(d=>d.leaves.map(l=>l.g)),...li
 function toggleDoor(d){const b=d.solid;
 if(d.open&&px>b[0]-.5&&px<b[1]+.5&&pz>b[4]-.5&&pz<b[5]+.5&&Math.abs(py-b[2])<2)return;d.open^=1;b[3]=d.open?-1e9:d.top;sfx('door')}
 function moveDoors(dt){for(const d of doors){d.t+=(d.open-d.t)*Math.min(1,dt*7);for(const l of d.leaves){if(l.slide){const k=-l.s*l.L*.95*d.t;l.g.position.x=l.x0+(l.along?k:0);l.g.position.z=l.z0+(l.along?0:k)}else l.g.rotation.y=l.r0+l.s*d.t*1.75}}}
+function shrink(c){if(c.width<=512)return c;const k=document.createElement('canvas');k.width=c.width/2;k.height=c.height/2;k.getContext('2d').drawImage(c,0,0,k.width,k.height);return k}
 function sign(t,x,y,z,w,h,ry=0,bg='#fff',fg='#14213d',vert){const c=document.createElement('canvas');c.width=vert?128:1024;c.height=vert?1024:Math.round(1024*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
 if(vert){g.font='bold 92px sans-serif';[...t].forEach((s,i,a)=>g.fillText(s,64,(i+.5)*1024/a.length))}else{g.font=`bold ${Math.min(c.height*.65,980/t.length*1.2)}px serif`;g.fillText(t,512,c.height/2,990)}
-const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:Object.assign(new THREE.CanvasTexture(c),{encoding:THREE.sRGBEncoding,anisotropy:8})}));o.position.set(x,y,z);o.rotation.y=ry;S.add(o);return o}
+const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:Object.assign(new THREE.CanvasTexture(shrink(c)),{encoding:THREE.sRGBEncoding,anisotropy:8})}));o.position.set(x,y,z);o.rotation.y=ry;S.add(o);return o}
 /* 地面と道路 */
 box(0,-1,0,300,1,300,0x9a9a96);box(0,0,14,300,.02,9,0x383a3f);
 /* 本館 x:-18..18 z:-16..0 */
@@ -492,8 +494,8 @@ for(let f=0;f<7;f++)for(const[y,h]of f?[[1.63,2.14],[3.09,.7]]:[[1.9,2.9]]){cons
 for(let x=-17.25;x<18;x+=1.5){if(f||x>-12.6&&Math.abs(x)>3)pane(x,Y,.13,1.46,h,0);pane(x,Y,-16.13,1.46,h,Math.PI)}
 if(f)for(let z=-15;z<0;z+=2){pane(18.13,Y,z,1.96,h,Math.PI/2);pane(-18.13,Y,z,1.96,h,-Math.PI/2)}}
 function snap(){panes.visible=false;cc.update(R,S);panes.visible=true}
-const pm=new THREE.PMREMGenerator(R);function env(i){const e=new THREE.Scene();e.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,16),sky));const add=(y,h,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(80,h,80),new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide}));m.position.y=y;e.add(m)};add(-30,50,[0x777770,0x4a3428,0x0a0c14][i]);S.environment=pm.fromScene(e,.04).texture}
-group('tm',['昼','夕','夜'],i=>{S.background=new THREE.Color([0x8cc4ee,0xe99a68,0x0d1a3a][i]);hemi.intensity=[.85,.65,.38][i];sun.intensity=[.5,.4,.08][i];sun.color.set([0xffffff,0xffa45c,0x8899ff][i]);lamp.color.set([0xdddddd,0xffdca0,0xffe7a8][i]);glass.emissive.set([0,0x1a0e04,0x060402][i]);lights.forEach(l=>l.intensity=[.5,.75,.95][i]);sky.map=skies[i];sky.needsUpdate=true;city.forEach(m=>m.emissiveIntensity=[0,.25,.9][i]);R.toneMappingExposure=[1,.95,.9][i];env(i);R.shadowMap.needsUpdate=true;mirror.opacity=[.86,.82,.45][i];snap()},0);
+const pm=new THREE.PMREMGenerator(R);const envs=[];function env(i){if(envs[i]){S.environment=envs[i];return}const e=new THREE.Scene();e.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,16),sky));const add=(y,h,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(80,h,80),new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide}));m.position.y=y;e.add(m)};add(-30,50,[0x777770,0x4a3428,0x0a0c14][i]);S.environment=envs[i]=pm.fromScene(e,.04).texture}
+group('tm',['昼','夕','夜'],i=>{S.background=new THREE.Color([0x8cc4ee,0xe99a68,0x0d1a3a][i]);hemi.intensity=[.85,.65,.38][i];sun.intensity=[.5,.4,.08][i];sun.color.set([0xffffff,0xffa45c,0x8899ff][i]);lamp.color.set([0xdddddd,0xffdca0,0xffe7a8][i]);glass.emissive.set([0,0x1a0e04,0x060402][i]);lights.forEach(l=>l.intensity=[.5,.75,.95][i]);sky.map=skies[i];sky.needsUpdate=true;city.forEach(m=>m.emissiveIntensity=[0,.25,.9][i]);R.toneMappingExposure=[1,.95,.9][i];env(i);R.shadowMap.needsUpdate=true;mirror.opacity=[.86,.82,.45][i];mirror.color.set([0xa9c4dc,0xc09a80,0x33476a][i])},0);
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.querySelectorAll('[data-k]').forEach(b=>{const k='Key'+b.dataset.k.toUpperCase();b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0});
 let drag;const el=R.domElement;
@@ -607,7 +609,7 @@ const batches=new Map(),list=[];S.traverse(o=>{if(o.isMesh&&!keep.has(o))list.pu
 for(const o of list){const inPanes=o.parent===panes,f=inPanes?-1:levelOf(o),m=o.material;
 if(o.isInstancedMesh||m.transparent&&!inPanes||Array.isArray(m)){if(!inPanes)(f<0?shell:levels[f]).attach(o);continue}
 const key=(inPanes?'p':f)+'|'+m.uuid+'|'+o.castShadow;if(!batches.has(key))batches.set(key,{f,inPanes,m,cast:o.castShadow,items:[]});batches.get(key).items.push(o)}
-for(const b of batches.values()){const P=[],N=[],U=[];for(const o of b.items){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(u?u.getX(i):0,u?u.getY(i):0)}g.dispose();o.parent.remove(o)}
+for(const b of batches.values()){const P=[],N=[],U=[];for(const o of b.items){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(u?u.getX(i):0,u?u.getY(i):0)}g.dispose();o.geometry.dispose();o.parent.remove(o)}
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));const mesh=new THREE.Mesh(g,b.m);mesh.castShadow=b.cast;mesh.receiveShadow=true;(b.inPanes?panes:b.f<0?shell:levels[b.f]).add(mesh)}
 doors.forEach(d=>d.leaves.forEach(l=>levels[Math.max(0,Math.min(7,Math.round(d.solid[2]/4)))].attach(l.g)));
 /* 軽量化3: 今いる階だけ描画。影は変化した時だけ計算 */
@@ -628,7 +630,7 @@ function beep(){try{if(navigator.audioSession)navigator.audioSession.type='playb
 function report(n){const m=document.createElement('div');m.style.cssText='position:absolute;right:8px;top:52px;background:var(--bg);border:1px solid var(--accent);padding:8px;font-size:12px;white-space:pre;z-index:4';m.textContent=['読み込み '+n+'/5','物音 '+noiseFiles.length+'/3',...errors,'(タップで閉じる)'].join('\n');m.onclick=()=>m.remove();V.append(m)}
 function soundTick(){const d=Math.hypot(px-lx,pz-lz);lx=px;lz=pz;if(d<1){walked+=d;if(walked>1.5){walked=0;sfx('step',.92+Math.random()*.16)}}
 if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27||pz<-23&&pz>-32&&Math.abs(px)<12,q=blackout?.35:1,want={bgm:blackout?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
-for(const n in gains)gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}
+for(const n in gains)if(gains[n].want!==want[n]){gains[n].want=want[n];gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}}
 /* 停電モード: 明かりは懐中電灯だけ、BGMを止めて時々物音 */
 let blackout=false,nextNoise=0;const swapped=[],cache=new Map();
 const torch=new THREE.SpotLight(0xfff1d6,0,24,.48,.55,1.4);torch.position.set(.25,-.2,0);torch.target.position.set(0,0,-4);C.add(torch,torch.target);S.add(C);
@@ -751,10 +753,14 @@ for(const d of doors){const b=d.solid;if(!d.open&&Math.abs(b[2]-f.y)<1&&f.x>b[0]
 foe.rotation.z=Math.sin(performance.now()/(chasing?90:220))*.07;
 if(chasing){beat-=dt;if(beat<=0){beat=Math.max(.35,dist/14);tone(70,40,.18,.5,'sine')}}
 if(same&&dist<.85&&(dist<.5||sees(g,px,pz)))gameOver()}
+cull();snap();
 const clock=new THREE.Clock();
-(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),k=(a,b)=>keys[a]||keys[b]?1:0;
+function showError(t){let m=document.getElementById('err');if(!m){m=document.createElement('div');m.id='err';m.style.cssText='position:absolute;left:8px;right:8px;top:45%;background:#fff;color:#900;border:2px solid #900;padding:10px;font-size:13px;z-index:20';m.onclick=()=>location.reload();V.append(m)}m.textContent=t+'(タップで再読み込み)'}
+addEventListener('error',e=>showError('エラー: '+e.message+' / '+e.lineno+'行目'));
+R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showError('端末のグラフィックのメモリが足りなくなりました')});
+(function loop(){requestAnimationFrame(loop);try{var dt=Math.min(clock.getDelta(),.05);const k=(a,b)=>keys[a]||keys[b]?1:0;
 const f=k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),r=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),v=(running||k('ShiftLeft','ShiftRight')?9:5)*dt;
 const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*v;
 if(!car.className&&!mapOpen){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();nearDoor();enemyTick(dt);
-moveDoors(dt);C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
+moveDoors(dt)}catch(e){showError('エラー: '+e.message)}C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
 </script></body></html>
