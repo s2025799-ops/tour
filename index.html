@@ -145,9 +145,9 @@ function core(y,z1,z2){wall(0,y,z1,17,.2);for(const s of[-1,1]){wall(s*8.5,y,(z1
 for(const x of[-3,0,3]){box(x,y,z1+.15,1.9,2.6,.08,0x1c1f26);for(const a of[-.42,.42])box(x+a,y,z1+.22,.8,2.45,.05,0xb9c0c8);box(x+1.15,y+1.1,z1+.2,.15,.3,.05,0x15171c)}label('エレベーターホール',0,y,z1+.15)}
 for(let f=0;f<7;f++){const y=f*4;core(y,f?-13.6:-12,f?-7:-6.5);box(0,y+(f?.2:.02),-8,35.6,.01,15.6,f==0?0xd8d4cb:f==6?0x6b4a36:f==1?0xc9a574:0x6d7480)}
 /* 製作棟・塗装場・積み下ろし場 */
-for(const[x,z,w,d]of[[-22.3,-11.6,8.6,.2],[-26.7,-5.8,.2,11.6],[-18.1,-13.8,.2,4.4],[-24.9,0,3.6,.2],[-19.6,0,3,.2]])box(x,0,z,w,4.2,d,0xb9c0c8,true);
+for(const[x,z,w,d]of[[-25.1,-11.6,3.2,.2],[-19.6,-11.6,3,.2],[-26.7,-5.8,.2,11.6],[-18.1,-13.8,.2,4.4],[-24.9,0,3.6,.2],[-19.6,0,3,.2]])box(x,0,z,w,4.2,d,0xb9c0c8,true);
 box(-22.3,4.2,-5.8,8.8,.3,11.8,0xa8332b,true);sign('工場',-24.9,3.2,.15,2.4,.8);room(-26.7,-18,-9,0,0,'b','製作室');label('積み下ろし場',-22.3,0,-11.45);
-sign('庭(塗装場)',-22.3,1.6,-15.9,4,.7);box(-22.3,.02,-13.8,8,.01,4,0x5a9143);box(-22.3,0,-13.8,2,.9,1.2,0x777c84,true);
+
 /* ギャラリー x:18..28 */
 for(const[x,z,w,d]of[[23,-12,10,.2],[28,-6,.2,12],[19.5,0,3,.2],[26.5,0,3,.2]])box(x,0,z,w,4.4,d,0x8a3f32,true);
 
@@ -192,7 +192,7 @@ facade(31,0,-48,13,42,9,'#b9bcbf','#24313f');facade(46,0,-55,28,50,12,'#8f969e',
 for(const x of[37,55]){facade(x,50,-55,10,26,10,'#8f969e','#2b6ca8');box(x,76,-55,6,3,8,0x777c84);art(3,3,x,70,-49.8,(g,w)=>{g.fillStyle='#e8e8e8';g.beginPath();g.arc(128,128,120,0,7);g.fill()});beam([x,79,-55],[x,86,-55],.15,0xc8322b)}
 /* 操作 */
 let px=0,py=0,pz=34,yaw=0,pitch=.3,cur=0;const keys={};
-const places=[['RF',0,28,-5.8,'屋上 RF'],['7F',0,24,-5,'7F 来賓室・代表室・展望室'],['6F',0,20,-5.8,'6F サーバー室・フォーカスブース'],['5F',2,16,-5,'5F オフィス'],['4F',2,12,-5,'4F オフィス'],['3F',2,8,-5,'3F オフィス'],['2F',9,4,-6,'2F 社員食堂・カフェテリア'],['1F',0,0,-1.5,'1F エントランス・貸会議室'],['製作棟',-22.3,0,-2,'製作棟'],['ギャラリー',23,0,-2,'ギャラリー(一般公開)'],['外観',0,0,34,'本社ビル前'],['社員寮',0,0,-18.5,'社員寮 ほしの荘'],['駐機場',33,0,-9,'WERK airline 駐機場']];
+const places=[['RF',0,28,-5.8,'屋上 RF'],['7F',0,24,-5,'7F 来賓室・代表室・展望室'],['6F',0,20,-5.8,'6F サーバー室・フォーカスブース'],['5F',2,16,-5,'5F オフィス'],['4F',2,12,-5,'4F オフィス'],['3F',2,8,-5,'3F オフィス'],['2F',9,4,-6,'2F 社員食堂・カフェテリア'],['1F',0,0,-1.5,'1F エントランス・貸会議室'],['製作棟',-30,0,-14,'製作棟'],['ギャラリー',23,0,-2,'ギャラリー(一般公開)'],['外観',0,0,34,'本社ビル前'],['社員寮',0,0,-18.5,'社員寮 ほしの荘'],['駐機場',33,0,-9,'WERK airline 駐機場']];
 const $=id=>document.getElementById(id);
 function group(el,names,fn,first){const bs=names.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{bs.forEach(o=>o.classList.toggle('on',o==b));fn(i)};$(el).append(b);return b});bs[first].click()}
 group('fl',places.map(p=>p[0]),i=>{const p=places[i];lights.forEach(l=>l.position.y=(i>0&&i<8?p[2]:0)+3.3);px=p[1];py=p[2];pz=p[3];yaw=0;pitch=i==10?.3:0;$('where').textContent=p[4]},10);
@@ -571,7 +571,6 @@ if(n%3==0){B(x+2,y+.36,-28.7,.1,.22,.1,0xc8322b);B(x+2.9,y+.36,-28.6,.4,.05,.3,0
 /* 寮の庭と通路 */
 for(let z=-1;z>-18;z-=1.3)B(29,.03,z,1.4,.04,.9,0xb4b2ac);for(let x=29;x>-1;x-=1.4)B(x,.03,-18.3,1,.04,1.2,0xb4b2ac);
 sign('社員寮はこの奥 →',28.6,1.6,.2,1.8,.4,0,'#23306b','#fff');
-for(let x=-22;x<=-15;x+=1.4){for(const z of[-24.6,-25.8]){const t=new THREE.Mesh(new THREE.TorusGeometry(.38,.04,8,24),mat(0x15171c));t.position.set(x,.42,z);t.rotation.y=Math.PI/2;S.add(t)}B(x,.6,-25.2,.06,.06,1.2,0xc8322b)}B(-18.5,2.4,-25.2,9,.1,2.6,TRIM);for(const x of[-22.8,-14.2])B(x,0,-25.2,.12,2.4,.12,STEEL,true);
 for(const x of[-16,-13.8,18,21,24]){B(x,0,-31,.35,2.2,.35,0x4a2f22,true);for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.8,1),mat(i%2?0x3f7d3a:0x5a9143));m.position.set(x+Math.sin(i*2.4)*.8,2.6+i*.17,-31+Math.cos(i*2.4)*.8);S.add(m)}}
 for(let i=0;i<5;i++)B(19+i*.55,.9,-21,.5,.4,.3,0x9a9a96);B(20.1,0,-21,.1,.9,.1,STEEL,true)}
 /* 隠し部屋: 製作棟の奥の床下から地下工房へ */
@@ -689,6 +688,23 @@ solids.push([CX-2.8,CX+1.3,0,3,CZ-5.7,CZ+5.4]);solids.push([CX+1.3,CX+2,0,1,CZ-1
 /* 柵と看板 */
 for(let z=CZ-11;z<=CZ+11;z+=2)box(CX+6.8,0,z,.1,1.1,.1,MT,true);box(CX+6.8,1,CZ,.08,.08,22,MT);
 for(const x of[-3,3])box(CX+x,0,CZ+11.6,.14,2,.14,MT,true);sign('WERK airline 駐機場',CX,2.35,CZ+11.6,7,.8,0,'#14306b','#fff');sign('星野製作所グループ',CX,1.75,CZ+11.62,4,.35,0,'#fff','#14306b')}
+/* 大工房(製作棟の増築) x:-40..-18 z:-34..-11.6 */
+{const W=0xb9c0c8,X0=-40,X1=-18.1,Z0=-34,Z1=-11.6,cx=(X0+X1)/2,cz=(Z0+Z1)/2,w=X1-X0,d=Z1-Z0;
+box(cx,.02,cz,w,.02,d,0x8f918e);box(cx,5.5,cz,w+.4,.3,d+.4,0xa8332b);
+box(cx,0,Z0,w,5.5,.25,W,true);box(X0,0,cz,.25,5.5,d,W,true);box(X1,0,(Z0-16)/2,.25,5.5,-16-Z0,W,true);box(X1,4.2,(-16+Z1)/2,.25,1.3,Z1+16,W);
+box((X0-26.7)/2,0,Z1,-26.7-X0,5.5,.25,W,true);box((-26.7-23.5)/2,4.2,Z1,3.2,1.3,.25,W);box((-21.1+X1)/2,4.2,Z1,3,1.3,.25,W);box(-22.3,2.6,Z1,2.4,2.9,.25,W,true);mkDoor(-22.3,0,Z1,2.4,1,{c:0x3b6e8f});
+sign('大工房',-22.3,3.1,Z1-.16,2.2,.6,Math.PI);sign('星野製作所 大工房',cx,4.2,Z0+.16,8,.9,0,'#14306b','#fff');
+for(let x=X0+3;x<X1-2;x+=4){box(x,3,Z0+.14,2.4,1.4,.04,0x9fc4d8);box(x,3.68,Z0+.17,2.4,.06,.04,0xf1ede4)}
+for(let z=Z0+3;z<Z1;z+=5.5){box(cx,5.2,z,w,.14,.14,0x777c84);for(let x=X0+4;x<X1;x+=6){box(x,4.9,z,1.6,.06,.3,bulb);box(x,4.96,z,.03,.3,.03,0x15171c)}}
+for(const x of[-25.6,-32.4])for(const z of[-14.8,-33.2])box(x,0,z,.25,5.5,.25,0x777c84,true);
+for(const z of[-15.5,-30])box(-29,.035,z,19,.008,.1,0xf2c200);
+/* 作業台と作りかけの航空機模型 */
+const plane3=(x,y,z,c,stage,k=1)=>{box(x,y+.07*k,z,.12*k,.12*k,.8*k,c);box(x,y+.09*k,z+.42*k,.08*k,.08*k,.1*k,0x1c2a3a);if(stage>0)box(x,y+.09*k,z+.05*k,.85*k,.025*k,.2*k,c);if(stage>1){box(x,y+.11*k,z-.33*k,.34*k,.02*k,.11*k,c);box(x,y+.13*k,z-.36*k,.02*k,.2*k,.13*k,0xc8322b)}};
+let n=0;for(const x of[-36.5,-32.5,-28,-23.5])for(const z of[-18,-23,-28]){box(x,.82,z,2.2,.1,1.2,0xc9a574,true);for(const a of[-.95,.95])for(const b of[-.48,.48])box(x+a,0,z+b,.09,.82,.09,0x1c1f26);box(x,.25,z,2,.05,1.05,0x777c84);
+if(!(x===-28&&z===-18)){plane3(x,.92,z,[0xf1ede4,0x9aa3ad,0x2f5f9e,0xd8a520][n%4],n%3)}for(let i=0;i<5;i++)box(x-.9+i*.14,.92,z+.4,.09,.1,.09,[0xc8322b,0x2f5f9e,0xf2c200,0x3f7d3a,0xf1ede4][i]);box(x+.75,.92,z-.3,.45,.14,.25,0x3b6e8f);box(x+.6,.92,z+.3,.4,.02,.28,0xf1ede4);box(x-.7,.92,z-.35,.06,.3,.06,0x777c84);box(x-.6,1.2,z-.35,.25,.06,.1,0xd8a520);n++}
+/* 壁際の棚と天井から吊った大型模型 */
+for(let z=-32;z<-15;z+=3.4){for(const y of[.5,1.4,2.3]){box(-39.5,y,z,.7,.06,2.8,0xd8a520);for(let i=0;i<4;i++)plane3(-39.5,y+.06,z-1+i*.68,[0xf1ede4,0x2f5f9e,0xc8322b,0x9aa3ad][i],2,.5)}for(const a of[-1.4,1.4])box(-39.5,0,z+a,.7,2.6,.08,0x3b6e8f,true)}
+plane3(-30,3.2,-23,0xf1ede4,2,4);for(const a of[-1,1])box(-30,3.9,-23+a,.03,1.6,.03,0x15171c)}
 /* 軽量化1: 照明は3個だけにして、プレイヤーに付いて動かす */
 const extra=[];S.traverse(o=>{if(o.isPointLight&&!lights.slice(0,3).includes(o))extra.push(o)});extra.forEach(o=>o.parent.remove(o));lights.length=Math.min(lights.length,3);
 /* 軽量化2: 物を階ごとに分け、同じ素材は1つにまとめる */
@@ -721,7 +737,7 @@ sb.onclick=async()=>{soundOn=!soundOn;sb.classList.toggle('on',soundOn);sb.textC
 function beep(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}
 function report(n){const m=document.createElement('div');m.style.cssText='position:absolute;right:8px;top:52px;background:var(--bg);border:1px solid var(--accent);padding:8px;font-size:12px;white-space:pre;z-index:4';m.textContent=['読み込み '+n+'/5','物音 '+noiseFiles.length+'/3',...errors,'(タップで閉じる)'].join('\n');m.onclick=()=>m.remove();V.append(m)}
 function soundTick(){const d=Math.hypot(px-lx,pz-lz);lx=px;lz=pz;if(d<1){walked+=d;if(walked>1.5){walked=0;sfx('step',.92+Math.random()*.16)}}
-if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27||pz<-23&&pz>-32&&Math.abs(px)<12,q=blackout?.35:1,want={bgm:blackout?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
+if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27||pz<-23&&pz>-32&&Math.abs(px)<12||px<-18&&px>-40&&pz<-11.6&&pz>-34,q=blackout?.35:1,want={bgm:blackout?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
 for(const n in gains)if(gains[n].want!==want[n]){gains[n].want=want[n];gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}}
 /* 停電モード: 明かりは懐中電灯だけ、BGMを止めて時々物音 */
 let blackout=false,nextNoise=0;const swapped=[],cache=new Map();
@@ -766,7 +782,7 @@ screen(.39,.26,1.025,.313,-.25,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);
 const hot=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.35),gray);hot.position.set(0,1.05,.3);hot.visible=false;hot.userData.secret='map';bot.add(hot);lifts.push(hot);
 solids.push([BX-.4,BX+.4,0,1.6,BZ-.4,BZ+.4])}
 /* 全館マップ */
-const MAPS={'1F':[['塗装場',-26.7,-18,-16,-11.6],['積み下ろし場',-26.7,-18,-11.6,-9],['製作室',-26.7,-18,-9,0],['車両通路',-18,-12.6,-12,0],['会議室A',-18,-9,-16,-12],['会議室B',-9,0,-16,-12],['会議室C',0,9,-16,-12],['会議室D',9,18,-16,-12],['EVホール',-5.8,5.8,-12,-6.5],['階段',-8.5,-5.8,-12,-8],['階段',5.8,8.5,-12,-8],['総合受付',-8.2,8.2,-5,-3.8],['警備室',6.3,12.1,-2.3,0],['守護さん',12.1,18,-4.6,0],['ギャラリー',18,28,-12,0]],
+const MAPS={'1F':[['大工房',-40,-18,-34,-11.6],['積み下ろし場',-26.7,-18,-11.6,-9],['製作室',-26.7,-18,-9,0],['車両通路',-18,-12.6,-12,0],['会議室A',-18,-9,-16,-12],['会議室B',-9,0,-16,-12],['会議室C',0,9,-16,-12],['会議室D',9,18,-16,-12],['EVホール',-5.8,5.8,-12,-6.5],['階段',-8.5,-5.8,-12,-8],['階段',5.8,8.5,-12,-8],['総合受付',-8.2,8.2,-5,-3.8],['警備室',6.3,12.1,-2.3,0],['守護さん',12.1,18,-4.6,0],['ギャラリー',18,28,-12,0]],
 '2F':[['カフェ',-18,-8.5,-16,-7],['厨房・配膳',8.5,18,-16,-11],['EVホール',-8.5,8.5,-13.6,-7],['社員食堂',-18,18,-7,0]],
 '3-5F':[['オフィス',-18,-8.5,-16,0],['オフィス',8.5,18,-16,0],['オフィス',-8.5,8.5,-7,0],['EVホール',-8.5,8.5,-13.6,-7]],
 '6F':[['鯖ルーム',-18,-10,-16,0],['執務室',10,18,-16,0],['フォーカスブース',-10,10,-4.5,0],['EVホール',-8.5,8.5,-13.6,-7]],
@@ -776,7 +792,7 @@ const MAPS={'1F':[['塗装場',-26.7,-18,-16,-11.6],['積み下ろし場',-26.7,
 MAPS['1F'].push(['男子WC',10,16,-10.4,-8.2],['女子WC',10,16,-8.2,-6]);for(const n of['2F','3-5F','6F','7F'])MAPS[n].push(['男子WC',-6,-.1,-15.9,-13.75],['女子WC',.1,6,-15.9,-13.75]);
 const mp=document.createElement('div');mp.style.cssText='position:absolute;inset:0;display:none;z-index:6;background:var(--bg);padding:10px;overflow:auto;text-align:center';mp.innerHTML='<div id="mt" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center"></div><canvas id="mc" width="1200" height="640" style="width:100%;max-height:72%;object-fit:contain;margin:8px 0"></canvas><div id="mb"></div>';V.append(mp);
 let mapOpen=false;const tabs={};
-function drawMap(name){const c=document.getElementById('mc'),g=c.getContext('2d'),dorm=name==='社員寮',k=dorm?34:24,ox=dorm?-16:-28,oz=dorm?-33:-17,X=x=>40+(x-ox)*k,Z=z=>(dorm?60:100)+(z-oz)*k;
+function drawMap(name){const c=document.getElementById('mc'),g=c.getContext('2d'),dorm=name==='社員寮',k=dorm?34:name==='1F'?14:24,ox=dorm?-16:name==='1F'?-42:-28,oz=dorm?-33:name==='1F'?-35:-17,X=x=>40+(x-ox)*k,Z=z=>(dorm?60:100)+(z-oz)*k;
 g.fillStyle='#fff';g.fillRect(0,0,1200,640);fujiLogo(g,1030,585,280);g.textAlign='center';g.textBaseline='middle';
 for(const[t,a,b,z1,z2]of MAPS[name]){g.fillStyle=t.includes('階段')||t.includes('EV')?'#dbe4f0':'#eaf3ff';g.fillRect(X(a),Z(z1),(b-a)*k,(z2-z1)*k);g.strokeStyle='#14213d';g.lineWidth=2;g.strokeRect(X(a),Z(z1),(b-a)*k,(z2-z1)*k);g.fillStyle='#14213d';g.font='bold 20px sans-serif';g.fillText(t,X((a+b)/2),Z((z1+z2)/2),(b-a)*k-4)}
 const here=pz<-17?'社員寮':py>26?'屋上':['1F','2F','3-5F','3-5F','3-5F','6F','7F'][Math.max(0,Math.round(py/4))];
@@ -882,7 +898,7 @@ let wantSound=true;
 big('見学する','#14213d',()=>start(false));big('停電モード(ホラー)','#7a1010',()=>start(true));
 const snd=big('音:あり','transparent',()=>{wantSound=!wantSound;snd.textContent=wantSound?'音:あり':'音:なし'});
 line('ドラッグで見回し、右下のボタンで移動。扉はタップか「扉を開ける」。停電中の化け物からは、走るか、緑の札の場所に隠れて逃げます。','max-width:420px;font-size:12px;line-height:1.7');
-line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-9','font-size:11px;opacity:.6');
+line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-10','font-size:11px;opacity:.6');
 V.append(ttl);
 function openTitle(){if(blackout)setDark(false);titled=true;mapOpen=true;hidden=null;veil.style.display='none';running=false;for(const k in keys)keys[k]=0;px=0;py=0;pz=34;yaw=0;pitch=.3;ttl.style.display='flex'}
 {const b=document.createElement('button');b.textContent='タイトル';b.onclick=openTitle;document.getElementById('tm').append(b)}
@@ -946,7 +962,7 @@ dark:['停電の夜は、目の大きな緑色の何かが歩き回るんです�
 sec:['ここだけの話ですよ。製作棟のいちばん奥、積み下ろし場の床に、黄色い枠のハッチがあるんです。',{'ほかのお話を聞く':'top'}]};
 const dlg=document.createElement('div');dlg.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;display:none;z-index:8;background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:12px;font-size:15px;line-height:1.7';V.append(dlg);
 function say2(who,key){const[text,choices]=who.talk[key];dlg.textContent='';const n=document.createElement('b'),t=document.createElement('div');n.textContent=who.name;t.textContent=text;t.style.margin='4px 0 8px';dlg.append(n,t);
-for(const[label,next]of[...Object.entries(choices),['会話を終える',null]]){const b=document.createElement('button');b.textContent=label;b.style.margin='3px';b.onclick=()=>{if(next)return say2(who,next);dlg.style.display='none';mapOpen=false};dlg.append(b)}}
+for(const[label,next]of[...Object.entries(choices),['会話を終える',null]]){const b=document.createElement('button');b.textContent=label;b.style.margin='3px';b.onclick=()=>{if(next==='@build'){dlg.style.display='none';return startBuild()}if(next)return say2(who,next);dlg.style.display='none';mapOpen=false};dlg.append(b)}}
 function talkTo(who){mapOpen=true;for(const k in keys)keys[k]=0;who.head.rotation.y=Math.max(-1.2,Math.min(1.2,((Math.atan2(px-who.x,pz-who.z)-who.g.rotation.y+9.4248)%6.2832)-3.1416));yaw=Math.atan2(px-who.x,pz-who.z);pitch=-.05;dlg.style.display='block';say2(who,'top')}
 const hawk={name:'カスタマーサービス タカ',x:-3.2,z:-14.85};
 {const g=new THREE.Group(),head=new THREE.Group();g.position.set(hawk.x,12.22,hawk.z);g.rotation.y=-Math.PI/2;levels[3].add(g);head.position.y=1.5;g.add(head);hawk.g=g;hawk.head=head;
@@ -964,6 +980,43 @@ claim:['大変申し訳ございません。ただいま屋上の装置を手配
 happy:['ありがとうございます！ 当社の目は鷹の目、お客様の笑顔は見逃しません。',{'ほかの用件':'top'}],
 time:['24時間、年中無休でございます。最後に家へ帰った日は、記憶にございません。',{'ほかの用件':'top'}]};
 spots.push({type:'talk',who:hawk,x:hawk.x-.9,y:12,z:hawk.z,label:hawk.name+'に話しかける'});
+/* ホッキョクグマの模型製作体験 */
+const bear={name:'製作担当 ホッキョクグマ',x:-28,z:-19};
+{const g=new THREE.Group(),head=new THREE.Group();g.position.set(bear.x,0,bear.z);levels[0].add(g);head.position.y=1.72;g.add(head);bear.g=g;bear.head=head;
+const ball=new THREE.SphereGeometry(1,24,16),B=new THREE.BoxGeometry(1,1,1),a=(to,geo,c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;to.add(m);return m};
+for(const k of[-1,1]){a(g,ball,0xf4f1e8,k*.18,.4,0,.16,.45,.17);a(g,ball,0xf4f1e8,k*.19,.08,.1,.16,.09,.22);const u=a(g,ball,0xf4f1e8,k*.45,1.08,.14,.13,.36,.13);u.rotation.set(-.6,0,k*.3);a(g,ball,0xf4f1e8,k*.4,.95,.48,.11,.09,.13)}
+a(g,ball,0xf4f1e8,0,1.02,0,.42,.56,.33);a(g,B,0x2f5f9e,0,.9,.31,.46,.62,.05);a(g,B,0xf2c200,.1,1.02,.345,.14,.1,.02);
+a(head,ball,0xf4f1e8,0,0,0,.27,.24,.23);a(head,ball,0xfbf8f0,0,-.08,.2,.13,.1,.12);a(head,ball,0x15120f,0,-.04,.32,.05,.038,.035);
+for(const k of[-1,1]){a(head,ball,0x15120f,k*.1,.04,.215,.025,.028,.018);a(head,ball,0xf4f1e8,k*.19,.2,0,.085,.085,.05);a(head,ball,0xe2c4bc,k*.19,.2,.035,.045,.045,.025);a(head,new THREE.TorusGeometry(1,.12,8,24),0x15171c,k*.1,.04,.235,.065,.065,.065)}
+a(head,B,0x15171c,0,.04,.24,.07,.012,.012);a(head,ball,0xf2c200,0,.17,0,.29,.14,.26);a(head,B,0xf2c200,0,.14,.2,.4,.035,.18);
+sign('模型製作体験',bear.x,2.5,bear.z,1.6,.38,0,'#14306b','#fff');solids.push([bear.x-.45,bear.x+.45,0,2,bear.z-.35,bear.z+.35])}
+bear.talk={top:['いらっしゃいませ。製作担当のヨシです。航空機模型を一機、作ってみませんか？',{'作ってみたいです':'@build','どんな工程ですか？':'how'}],
+how:['組み立て、やすりがけ、塗装、仕上げの4工程です。失敗しても大丈夫ですよ。',{'作ってみます':'@build','戻ります':'top'}]};
+spots.push({type:'talk',who:bear,x:-28,y:0,z:-17.6,label:bear.name+'に話しかける'});
+const bp=document.createElement('div');bp.style.cssText='position:absolute;inset:0;display:none;z-index:9;background:var(--bg);overflow:auto;padding:10px;text-align:center';bp.innerHTML='<h3 id="bt" style="margin:6px"></h3><div id="bm" style="font-size:14px;min-height:40px"></div><canvas width="800" height="440" style="width:100%;max-width:640px;max-height:52%;object-fit:contain;touch-action:none"></canvas><div id="bb" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px"></div>';V.append(bp);
+const cv=bp.querySelector('canvas'),$b=i=>document.getElementById(i);
+let st,made=null;
+function draw(){const g=cv.getContext('2d');g.fillStyle='#c9a574';g.fillRect(0,0,800,440);g.fillStyle='#2f6b52';g.fillRect(30,30,740,380);
+const part=(pts,c)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill();g.strokeStyle='#1c1f26';g.lineWidth=4;g.stroke()},c=st.color||'#b9bec6';
+if(st.parts>1)part([[370,170],[470,170],[420,30],[390,30]],c),part([[370,270],[470,270],[420,410],[390,410]],c);
+if(st.parts>0)part([[150,220],[210,185],[610,195],[680,220],[610,245],[210,255]],c);
+if(st.parts>2)part([[170,210],[230,210],[180,130],[150,130]],c),part([[170,230],[230,230],[180,310],[150,310]],c);
+if(st.parts>3)for(const y of[105,335])part([[385,y-20],[470,y-14],[470,y+14],[385,y+20]],'#555a63');
+if(st.parts>0){g.fillStyle='#1c2a3a';g.beginPath();g.ellipse(615,220,35,16,0,0,7);g.fill()}
+for(let i=0;i<st.burr;i++){g.fillStyle='#6b4a36';g.beginPath();g.arc(190+(i*83)%460,205+(i*37)%32,6,0,7);g.fill()}
+if(st.decal){g.fillStyle=st.color==='#f4f6f8'?'#14306b':'#fff';g.font='bold 28px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(st.decal,390,222)}}
+function ui(title,msg,list){$b('bt').textContent=title;$b('bm').textContent=msg;const bb=$b('bb');bb.textContent='';for(const[t,fn]of[...list,['やめる',close]]){const b=document.createElement('button');b.textContent=t;b.onclick=fn;bb.append(b)}draw()}
+const ORDER=['胴体','主翼','尾翼','エンジン'];
+function step1(msg){ui('1/4 組み立て',msg||'部品を正しい順番で取り付けてください。まずは一番大きな部品からです。',['尾翼','エンジン','胴体','主翼'].map(n=>[n,()=>{if(ORDER[st.parts]===n){st.parts++;sfx('step');if(st.parts===4){st.burr=14;return step2()}step1(n+'が付きました。次の部品をどうぞ。')}else step1('おっと、それはまだです。'+(st.parts?'胴体の次は、翼を大きい順に付けましょう。':'まずは胴体からです。'))}]))}
+function step2(){ui('2/4 やすりがけ','茶色いバリを、指でこすって落としてください。残り '+st.burr,[])}
+cv.onpointermove=cv.onpointerdown=e=>{if(!st||!st.burr)return;st.rub=(st.rub||0)+1;if(st.rub%6===0){st.burr--;if(st.burr)step2();else step3()}};
+function step3(){ui('3/4 塗装','機体の色を選んでください。',[['白','#f4f6f8'],['紺','#14306b'],['赤','#b3261e'],['黄','#e0a81a']].map(([n,c])=>[n,()=>{st.color=c;step4()}]))}
+function step4(){ui('4/4 仕上げ','貼る文字を選んでください。',['WERK','星野製作所','5th'].map(t=>[t,()=>{st.decal=t;finish()}]))}
+function finish(){ui('完成しました！','お見事です。あなたの一機は、作業台に飾っておきますね。',[['もう一機作る',startBuild]]);
+if(made)levels[0].remove(made);made=new THREE.Group();made.position.set(-28,.92,-18);made.rotation.y=.5;const m=std({color:new THREE.Color(st.color).convertSRGBToLinear(),roughness:.2,metalness:.3});
+for(const[w,h,d,x,y,z]of[[.14,.14,.95,0,.1,0],[1,.03,.24,0,.11,.05],[.42,.025,.13,0,.13,-.4],[.025,.24,.16,0,.2,-.42],[.12,.1,.25,-.28,.07,.1],[.12,.1,.25,.28,.07,.1]]){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);made.add(o)}levels[0].add(made)}
+function close(){bp.style.display='none';mapOpen=false;st=null}
+function startBuild(){mapOpen=true;for(const k in keys)keys[k]=0;st={parts:0,burr:0};bp.style.display='block';step1()}
 for(const c of[boss,wolf])spots.push({type:'talk',who:c,x:c.x,y:4,z:c.z,label:c.name+'に話しかける'});
 cull();snap();
 const clock=new THREE.Clock();
