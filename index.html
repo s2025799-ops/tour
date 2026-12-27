@@ -622,6 +622,43 @@ for(const x of[-32,-19,6,19,32]){box(x,0,44,1,1.9,.8,[0xc8322b,0x2f5f9e,0xf1ede4
 for(let x=-54;x<=54;x+=9){box(x,0,42,.25,1.8,.25,0x4a2f22,true);for(let i=0;i<3;i++)box(x,1.6+i*.55,42,1.8-i*.5,.6,1.8-i*.5,i%2?0x3f7d3a:0x5a9143)}
 box(0,0,43,130,.1,5,0x9a9a96);
 for(const x of[-26,27]){for(let z=10.2;z<18;z+=1.1)box(x,.04,z,3,.012,.55,0xf1ede4);box(x+2.2,0,18.6,.16,5,.16,0x777c84,true);box(x+2.2,5,18.6,1.5,.5,.35,0x2c2e34);[0x2fbf6f,0xf2c200,0xd32f2a].forEach((c,i)=>box(x+1.75+i*.45,5.1,18.4,.28,.3,.05,flat(c)))}}
+/* 男子・女子トイレ。dir=-1なら扉は左側、+1なら右側 */
+{function restroom(x1,x2,z1,z2,y,dir,male){const cx=(x1+x2)/2,cz=(z1+z2)/2,w=x2-x1,d=z2-z1,door=dir<0?x1:x2,far=dir<0?x2:x1,acc=male?0x2f5f9e:0xc8322b,F=y+.22;
+box(cx,F-.005,cz,w,.02,d,0xb9bec6);for(const z of[z1,z2])box(cx,y,z,w,3.8,.12,0xe8e6e0,true);box(far,y,cz,.12,3.8,d,0xe8e6e0,true);
+for(const k of[-1,1]){const len=d/2-.75;box(door,y,cz+k*(.75+len/2),.12,3.8,len,0xe8e6e0,true)}box(door,y+2.6,cz,.12,1.2,1.5,0xe8e6e0);mkDoor(door,y,cz,1.5,0,{h:2.6,c:acc});
+sign((male?'♂ 男子':'♀ 女子')+'トイレ',door+dir*.09,y+2.9,cz,1.5,.4,dir*Math.PI/2,male?'#2f5f9e':'#c8322b','#fff');
+/* 奥の個室 */
+for(const k of[-1,1]){const z=cz+k*d/4;box(far+dir*1.05,y+.3,z,.06,1.9,d/2-.2,acc);box(far+dir*1.08,y+1.2,z+k*.2,.03,.1,.14,0xb9c0c8);box(far+dir*.4,y+.22,z,.45,.4,.4,0xf4f6f8);box(far+dir*.14,y+.6,z,.18,.45,.5,0xf4f6f8)}
+for(const z of[z1+.08,cz,z2-.08])box(far+dir*.55,y+.3,z,1.05,1.9,.06,acc);solids.push([Math.min(far,far+dir*1.1),Math.max(far,far+dir*1.1),y,y+2.2,z1,z2]);
+/* 洗面と鏡 */
+for(const i of[0,1]){const x=door-dir*(1.2+i*1);box(x,y+.95,z1+.28,.75,.16,.42,0xf4f6f8,true);box(x,y+1.1,z1+.15,.06,.22,.06,0xb9c0c8);box(x,y+1.45,z1+.08,.7,.8,.03,0x9fc4d8)}
+for(const i of[0,1]){const x=door-dir*(1.1+i*.85);if(male){box(x,y+.6,z2-.2,.42,.75,.28,0xf4f6f8,true);box(x,y+1.45,z2-.1,.08,.18,.08,0xb9c0c8)}else{box(x,y+.95,z2-.25,.7,.08,.36,0xe2b8b0,true);box(x,y+1.5,z2-.09,.6,.8,.03,0x9fc4d8)}}
+box(cx,y+3.7,cz,1.6,.05,.25,bulb)}
+restroom(10,16,-10.4,-8.2,0,-1,true);restroom(10,16,-8.2,-6,0,-1,false);
+for(let f=1;f<7;f++){restroom(-6,-.1,-15.9,-13.75,f*4,-1,true);restroom(.1,6,-15.9,-13.75,f*4,1,false)}}
+/* 働く動物たち: 種類ごとの色と耳。同じ色はまとめて描画される */
+{const G={ball:new THREE.SphereGeometry(1,14,10),box:new THREE.BoxGeometry(1,1,1),cone:new THREE.ConeGeometry(1,1,10),cyl:new THREE.CylinderGeometry(1,1,1,10)};
+const KIND2=[['cat',0xd89a4a,0xf4e3c8,'tri'],['dog',0x9a6b42,0xe8d5b5,'flop'],['rabbit',0xe8e2da,0xf6dcd8,'long'],['bear',0x6b4a36,0xc9a574,'round'],['panda',0xf1ede4,0xf1ede4,'round'],['fox',0xd8702a,0xf6efe2,'tri'],['pig',0xe8a8a0,0xf2c4bc,'tri'],['koala',0x9a9a9e,0xe4e2e0,'big'],['deer',0xb07a48,0xead9b8,'long'],['penguin',0x23262e,0xf1ede4,'none']];
+let count=0;
+function worker(x,y,z,ry,sit,sleep){const[kind,fur,pale,ear]=KIND2[(count*7+3)%KIND2.length],shirt=[0xf1ede4,0x33415c,0x555a63,0xdbe4f0,0x3f6f62][count%5],tie=[0xc8322b,0x2f5f9e,0x3f6f62,0xd8a520][count%4];count++;
+const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);const a=(to,t,c,px2,py2,pz2,sx,sy,sz)=>{const m=new THREE.Mesh(G[t],mat(c));m.position.set(px2,py2,pz2);m.scale.set(sx,sy,sz);m.castShadow=false;to.add(m);return m};
+const hip=sit?.5:.78;for(const k of[-1,1]){if(sit){a(g,'box',0x2a2d36,k*.11,hip,.18,.14,.13,.4);a(g,'box',0x2a2d36,k*.11,.25,.36,.12,.46,.12)}else a(g,'box',0x2a2d36,k*.11,.39,0,.14,.78,.14);a(g,'ball',0x15120f,k*.11,.05,sit?.42:.06,.08,.05,.13)}
+a(g,'cyl',shirt,0,hip+.27,0,.2,.52,.15);a(g,'box',tie,0,hip+.33,.155,.05,.28,.015);
+for(const k of[-1,1]){const u=a(g,'box',shirt,k*.25,hip+.34,.07,.09,.3,.09);u.rotation.x=-.5;a(g,'box',shirt,k*.22,hip+.24,.26,.08,.08,.3);a(g,'ball',kind==='panda'?0x23262e:fur,k*.2,hip+.25,.43,.055,.04,.065)}
+const h=new THREE.Group();h.position.set(0,hip+.68,sleep?.2:0);if(sleep){h.position.y-=.2;h.rotation.x=.9;h.rotation.z=.25}g.add(h);
+a(h,'ball',fur,0,0,0,.2,.18,.17);if(kind==='penguin'){a(h,'ball',pale,0,-.02,.08,.15,.13,.11);a(h,'cone',0xd8a520,0,-.04,.22,.05,.12,.05).rotation.x=1.57}else{a(h,'ball',pale,0,-.06,.14,.09,.065,.075);a(h,'ball',0x15120f,0,-.03,.215,.028,.022,.02)}
+for(const k of[-1,1]){if(kind==='panda')a(h,'ball',0x23262e,k*.075,.025,.142,.055,.065,.025);a(h,sleep?'box':'ball',0x0a0a0a,k*.075,.03,.168,sleep?.055:.022,sleep?.008:.024,.012);a(h,'box',0x8d7a78,k*.075,-.005,.168,.05,.008,.006);
+const ec=kind==='panda'?0x23262e:fur;if(ear==='tri'){a(h,'cone',ec,k*.12,.18,0,.065,.14,.05).rotation.z=-k*.35}if(ear==='round')a(h,'ball',ec,k*.14,.15,0,.07,.07,.04);if(ear==='big'){a(h,'ball',ec,k*.19,.1,0,.11,.11,.05);a(h,'ball',pale,k*.19,.1,.035,.065,.065,.025)}if(ear==='long'){const e=a(h,'ball',ec,k*.09,.27,-.02,.045,.17,.03);e.rotation.z=-k*.2}if(ear==='flop')a(h,'ball',0x5a3a24,k*.2,-.01,0,.05,.13,.06)}
+if(kind==='deer')for(const k of[-1,1]){a(h,'box',0x6b4a36,k*.14,.24,-.03,.025,.22,.025).rotation.z=-k*.5;a(h,'box',0x6b4a36,k*.19,.27,-.03,.1,.022,.022)}
+if(!sit)solids.push([x-.25,x+.25,y,y+1.7,z-.25,z+.25])}
+const rnd=(p)=>Math.random()<p;
+for(let f=2;f<5;f++){const y=f*4+.2;for(const[x,iz]of[...[-14,-9.6,-5.2,5.6,10,14.4].map(x=>[x,-3.5]),...[-14.6,-11,11,14.6].map(x=>[x,-11.2])])for(let k=0;k<3;k++)for(const sd of[-1,1])if(rnd(.33))worker(x+sd*1.08,y,iz-2.2+(k+.5)*4.4/3,-sd*Math.PI/2,true,rnd(.2))}
+for(const z of[-13.6,-11,-4.8,-2.2])for(const x of[12.8,15.9])if(rnd(.6))worker(x,20.2,z+.95,Math.PI,true,rnd(.25));
+for(const x of[-8.4,-2.6,5.5])worker(x,20.2,-1.45,0,true,rnd(.3));
+for(const x of[-5,0,5])worker(x,0,-5.4,0,true,false);worker(10.4,0,-1.3,Math.PI/2,true,true);
+for(const[x,z]of[[-14.5,-2.6],[-10.5,-5.4],[-2.5,-2.6],[1.5,-5.4]])for(const d of[-1,1])if(rnd(.75))worker(x+d*.45,4.2,z+d*.75,d<0?0:Math.PI,true,false);
+worker(-24.8,0,-2.3,-Math.PI/2,false);worker(-24.8,0,-4.6,-Math.PI/2,false);worker(-20.4,0,-2.6,Math.PI/2,false);worker(24,0,-8.4,Math.PI,false);worker(11,28.2,-3.4,.4,false);worker(-7.2,0,-28,0,false);
+for(const x of[-12,13])for(const f of[1,6])worker(x,f*4+.2,f===1?-8:-8.6,x<0?1.2:-1.2,false)}
 /* 軽量化1: 照明は3個だけにして、プレイヤーに付いて動かす */
 const extra=[];S.traverse(o=>{if(o.isPointLight&&!lights.slice(0,3).includes(o))extra.push(o)});extra.forEach(o=>o.parent.remove(o));lights.length=Math.min(lights.length,3);
 /* 軽量化2: 物を階ごとに分け、同じ素材は1つにまとめる */
@@ -706,6 +743,7 @@ const MAPS={'1F':[['塗装場',-26.7,-18,-16,-11.6],['積み下ろし場',-26.7,
 '7F':[['大会議室',-18,-10,-16,-7],['来賓対応室',10,18,-16,-9],['特別応接室',10,18,-7,0],['代表室',-18,-10,-4.6,0],['展望室',-10,10,-4.6,0],['EVホール',-8.5,8.5,-13.6,-7]],
 '屋上':[['棟屋',-8.5,8.5,-13.6,-7],['機械室',8.5,16.5,-13.6,-7],['倉庫',8.5,16.5,-6.3,-4.4],['キュービクル',-16.5,-8.5,-12.5,-7.5],['アンテナ台',-16.5,-8.5,-5.4,-1.6],['キニスンナ0号',-4.5,4.8,-5,-3.2],['テラス',5,17,-4,-.9]],
 '社員寮':[['共用ラウンジ',-12,-2.4,-32,-23],['大浴場',-2.4,2.4,-32,-23],['104',2.4,7.2,-32,-23],['105',7.2,12,-32,-23],['外廊下(2・3Fは各5室)',-12,12,-23,-20.5],['階段',12,16,-28,-21]]};
+MAPS['1F'].push(['男子WC',10,16,-10.4,-8.2],['女子WC',10,16,-8.2,-6]);for(const n of['2F','3-5F','6F','7F'])MAPS[n].push(['男子WC',-6,-.1,-15.9,-13.75],['女子WC',.1,6,-15.9,-13.75]);
 const mp=document.createElement('div');mp.style.cssText='position:absolute;inset:0;display:none;z-index:6;background:var(--bg);padding:10px;overflow:auto;text-align:center';mp.innerHTML='<div id="mt" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center"></div><canvas id="mc" width="1200" height="640" style="width:100%;max-height:72%;object-fit:contain;margin:8px 0"></canvas><div id="mb"></div>';V.append(mp);
 let mapOpen=false;const tabs={};
 function drawMap(name){const c=document.getElementById('mc'),g=c.getContext('2d'),dorm=name==='社員寮',k=dorm?34:24,ox=dorm?-16:-28,oz=dorm?-33:-17,X=x=>40+(x-ox)*k,Z=z=>(dorm?60:100)+(z-oz)*k;
@@ -814,7 +852,7 @@ let wantSound=true;
 big('見学する','#14213d',()=>start(false));big('停電モード(ホラー)','#7a1010',()=>start(true));
 const snd=big('音:あり','transparent',()=>{wantSound=!wantSound;snd.textContent=wantSound?'音:あり':'音:なし'});
 line('ドラッグで見回し、右下のボタンで移動。扉はタップか「扉を開ける」。停電中の化け物からは、走るか、緑の札の場所に隠れて逃げます。','max-width:420px;font-size:12px;line-height:1.7');
-line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-7','font-size:11px;opacity:.6');
+line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-8','font-size:11px;opacity:.6');
 V.append(ttl);
 function openTitle(){if(blackout)setDark(false);titled=true;mapOpen=true;hidden=null;veil.style.display='none';running=false;for(const k in keys)keys[k]=0;px=0;py=0;pz=34;yaw=0;pitch=.3;ttl.style.display='flex'}
 {const b=document.createElement('button');b.textContent='タイトル';b.onclick=openTitle;document.getElementById('tm').append(b)}
@@ -880,6 +918,22 @@ const dlg=document.createElement('div');dlg.style.cssText='position:absolute;lef
 function say2(who,key){const[text,choices]=who.talk[key];dlg.textContent='';const n=document.createElement('b'),t=document.createElement('div');n.textContent=who.name;t.textContent=text;t.style.margin='4px 0 8px';dlg.append(n,t);
 for(const[label,next]of[...Object.entries(choices),['会話を終える',null]]){const b=document.createElement('button');b.textContent=label;b.style.margin='3px';b.onclick=()=>{if(next)return say2(who,next);dlg.style.display='none';mapOpen=false};dlg.append(b)}}
 function talkTo(who){mapOpen=true;for(const k in keys)keys[k]=0;who.head.rotation.y=Math.max(-1.2,Math.min(1.2,((Math.atan2(px-who.x,pz-who.z)-who.g.rotation.y+9.4248)%6.2832)-3.1416));yaw=Math.atan2(px-who.x,pz-who.z);pitch=-.05;dlg.style.display='block';say2(who,'top')}
+const hawk={name:'カスタマーサービス タカ',x:-3.2,z:-14.85};
+{const g=new THREE.Group(),head=new THREE.Group();g.position.set(hawk.x,12.22,hawk.z);g.rotation.y=-Math.PI/2;levels[3].add(g);head.position.y=1.5;g.add(head);hawk.g=g;hawk.head=head;
+const a=(to,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);to.add(m);return m},ball=new THREE.SphereGeometry(1,24,16),cone=new THREE.ConeGeometry(1,1,12),B=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,20);
+for(const k of[-1,1]){a(g,cyl,0x2a2d36,k*.11,.4,0,.075,.8,.075);a(g,ball,0xd8a520,k*.12,.05,.06,.09,.05,.14);const w=a(g,ball,0x5a3a24,k*.3,1.02,0,.08,.36,.14);w.rotation.z=k*.22;for(let i=0;i<4;i++)a(g,cone,0x3a2416,k*(.36+i*.015),.68,-.08+i*.055,.028,.2,.028).rotation.x=3.14}
+a(g,cyl,0x33415c,0,1.05,0,.24,.6,.17);a(g,B,0xf1ede4,0,1.2,.17,.13,.28,.02);a(g,B,0xc8322b,0,1.13,.19,.05,.3,.015);
+a(g,ball,0xf1ede4,0,1.38,0,.17,.14,.15);a(head,ball,0xf1ede4,0,0,0,.19,.19,.18);for(let i=0;i<5;i++)a(head,cone,0xf1ede4,(i-2)*.05,.14,-.1,.035,.16,.035).rotation.x=-.9;
+a(head,cone,0xf2b01e,0,-.04,.24,.07,.17,.06).rotation.x=Math.PI/2;a(head,cone,0xf2b01e,0,-.09,.29,.035,.09,.035).rotation.x=3.14;
+for(const k of[-1,1]){a(head,ball,0xd8a520,k*.08,.035,.155,.042,.038,.025);a(head,ball,0x0a0a0a,k*.078,.035,.178,.018,.022,.012);a(head,B,0x3a2416,k*.085,.085,.17,.11,.022,.03).rotation.z=k*.3}
+a(head,new THREE.TorusGeometry(.2,.014,8,32,Math.PI),0x15171c,0,.02,0);a(head,ball,0x15171c,.2,0,0,.035,.06,.06);a(head,B,0x15171c,.17,-.08,.1,.015,.015,.2);
+a(g,B,0x6b4a36,0,.5,.55,1.1,1,.34);sign('お客様相談窓口',hawk.x-.73,12.22+.72,hawk.z,1,.26,-Math.PI/2,'#14213d','#fff');solids.push([hawk.x-.75,hawk.x+.25,12,14,hawk.z-.55,hawk.z+.55])}
+hawk.talk={top:['お電話ありがとうございます。星野製作所カスタマーサービスのタカでございます。ご用件をどうぞ。',{'なぜトイレにいるのですか？':'why','製品に不満があります':'claim','営業時間を教えてください':'time'}],
+why:['静かで、お客様のお声がよく聞こえるからでございます。決して席がなかったわけではございません。',{'ほかの用件':'top'}],
+claim:['大変申し訳ございません。ただいま屋上の装置を手配いたします。浴びていただければ、すべて良い思い出になります。',{'やっぱり満足しています':'happy','ほかの用件':'top'}],
+happy:['ありがとうございます！ 当社の目は鷹の目、お客様の笑顔は見逃しません。',{'ほかの用件':'top'}],
+time:['24時間、年中無休でございます。最後に家へ帰った日は、記憶にございません。',{'ほかの用件':'top'}]};
+spots.push({type:'talk',who:hawk,x:hawk.x-.9,y:12,z:hawk.z,label:hawk.name+'に話しかける'});
 for(const c of[boss,wolf])spots.push({type:'talk',who:c,x:c.x,y:4,z:c.z,label:c.name+'に話しかける'});
 cull();snap();
 const clock=new THREE.Clock();
