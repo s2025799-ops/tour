@@ -69,7 +69,8 @@ else{add(L-.04,h-.02,.09,c,h/2,0,mat(o.c||0x6b4a36));add(.22,.9,.11,s*(L-.45),1.
 for(const e of[-.09,.09])add(.07,.34,.05,s*(L-.16),1.15,e,mat(0xb9c0c8));
 S.add(g);d.leaves.push({g,s,along,slide:o.slide,L,x0:g.position.x,z0:g.position.z,r0:g.rotation.y})}doors.push(d)}
 function tapDoor(e){const r=el.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},C);ray.far=7;
-const hit1=ray.intersectObjects([...doors.flatMap(d=>d.leaves.map(l=>l.g)),...lifts],true)[0];if(!hit1)return;const sec=hit1.object.userData.secret;if(sec)return useSecret(sec);if(hit1.object.userData.lift!==undefined)return openLift(hit1.object.userData.lift);const d=hit1.object.userData.door,b=d.solid;if(Math.abs(b[2]-py)>2.5)return;
+const hit1=ray.intersectObjects([...doors.flatMap(d=>d.leaves.map(l=>l.g)),...lifts],true)[0];if(!hit1)return;const sec=hit1.object.userData.secret;if(sec)return useSecret(sec);if(hit1.object.userData.lift!==undefined)return openLift(hit1.object.userData.lift);const d=hit1.object.userData.door,b=d.solid;if(Math.abs(b[2]-py)>2.5)return;toggleDoor(d)}
+function toggleDoor(d){const b=d.solid;
 if(d.open&&px>b[0]-.5&&px<b[1]+.5&&pz>b[4]-.5&&pz<b[5]+.5&&Math.abs(py-b[2])<2)return;d.open^=1;b[3]=d.open?-1e9:d.top;sfx('door')}
 function moveDoors(dt){for(const d of doors){d.t+=(d.open-d.t)*Math.min(1,dt*7);for(const l of d.leaves){if(l.slide){const k=-l.s*l.L*.95*d.t;l.g.position.x=l.x0+(l.along?k:0);l.g.position.z=l.z0+(l.along?0:k)}else l.g.rotation.y=l.r0+l.s*d.t*1.75}}}
 function sign(t,x,y,z,w,h,ry=0,bg='#fff',fg='#14213d',vert){const c=document.createElement('canvas');c.width=vert?128:1024;c.height=vert?1024:Math.round(1024*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
@@ -531,8 +532,8 @@ B(2,.02,-25,32,.02,17,0x9a9a96);
 for(let f=0;f<3;f++){const y=f*H;
 B(0,y-.12,-27.5,24.2,.2,9.2,WALL);B(2,y-.12,-21.75,28.2,.2,2.6,0x9a9a96);
 for(let k=0;k<=5;k++){const x=-12+k*4.8;if(!(f==0&&k==1))B(x,y,-27.5,.16,3,9,IN,true)}
-for(let k=0;k<5;k++){const x=-12+k*4.8;B(x+.3,y,-23,.6,3,.18,WALL,true);B(x+3.3,y,-23,3,1,.18,WALL,true);B(x+3.3,y+2.2,-23,3,.8,.18,WALL,true);B(x+4.6,y+1,-23,.4,1.2,.18,WALL,true);B(x+2.15,y+1,-23,.7,1.2,.18,WALL,true);box(x+3.45,y+1,-23,1.9,1.2,.05,glass,true);B(x+1.2,y+2.3,-23,1.2,.7,.18,WALL);
-mkDoor(x+1.2,y,-23,1.2,1,{h:2.3,c:f==0&&k<2?0x3b6e8f:TRIM});
+for(let k=0;k<5;k++){const x=-12+k*4.8;B(x+.2,y,-23,.4,3,.18,WALL,true);B(x+3.4,y,-23,2.8,1,.18,WALL,true);B(x+3.4,y+2.2,-23,2.8,.8,.18,WALL,true);B(x+4.6,y+1,-23,.4,1.2,.18,WALL,true);B(x+2.25,y+1,-23,.5,1.2,.18,WALL,true);box(x+3.45,y+1,-23,1.9,1.2,.05,glass,true);B(x+1.2,y+2.3,-23,1.6,.7,.18,WALL);
+mkDoor(x+1.2,y,-23,1.6,1,{h:2.3,c:f==0&&k<2?0x3b6e8f:TRIM});
 B(x+.55,y,-32,1.1,3,.18,WALL,true);B(x+4.25,y,-32,1.1,3,.18,WALL,true);B(x+2.4,y+2.3,-32,2.6,.7,.18,WALL,true);box(x+2.4,y,-32,2.6,2.3,.05,glass,true);B(x+2.4,y-.05,-32.55,4.4,.1,1,0x9a9a96);B(x+2.4,y+1,-33,4.4,.07,.07,STEEL)}
 if(f){B(2,y+1,-20.45,28.2,.1,.1,TRIM);B(2,y,-20.45,28.2,.12,.14,TRIM);for(let x=-12;x<=16;x+=.35)B(x,y,-20.45,.04,1,.04,STEEL);solids.push([-12,16,y,y+1.1,-20.5,-20.35]);B(-12,y,-21.7,.14,1.1,2.6,TRIM,true);B(16,y,-21.7,.14,1.1,2.6,TRIM,true)}
 for(let x=-9.6;x<12;x+=4.8)B(x,y+2.95,-21.6,.5,.05,.25,bulb)}
@@ -544,8 +545,8 @@ for(let n=0;n<2;n++)B(14,n*H+1.46,-27,3.8,.14,2,STEEL);
 sign('星野製作所 社員寮  ほしの荘',0,9.05,-20.2,8,.6,0,'#23306b','#fff');
 /* 101-102をまとめた共用ラウンジ */
 tag(0,()=>{plane(-7.2,.05,-27.5,9.4,8.8,new THREE.MeshStandardMaterial({map:T.wood,color:0xb98a5a,roughness:.4}),0,-Math.PI/2);
-for(let i=0;i<2;i++){const x=-9.6+i*4.8;table(x,0,-25.6,2.2,1)}sofa(-9.6,0,-30);B(-9.6,0,-28.7,1.4,.4,.7,0x4a2f22,true);B(-4.6,.9,-30.6,.1,1.2,2,0x15171c);
-B(-4.6,0,-25.5,.9,.9,2.4,IN,true);B(-4.6,.9,-25.5,1,.06,2.5,0xb9c0c8);B(-4.6,.96,-26,.5,.3,.6,0x15171c);B(-11.5,0,-31.3,.8,1.8,.8,IN,true);plant(-11.4,0,-23.8);
+for(let i=0;i<2;i++){const x=-9.8+i*2.9;table(x,0,-27,2.2,1)}sofa(-9.6,0,-30);B(-9.6,0,-28.7,1.4,.4,.7,0x4a2f22,true);B(-4.6,.9,-30.6,.1,1.2,2,0x15171c);
+B(-4.6,0,-25.5,.9,.9,2.4,IN,true);B(-4.6,.9,-25.5,1,.06,2.5,0xb9c0c8);B(-4.6,.96,-26,.5,.3,.6,0x15171c);B(-11.5,0,-31.3,.8,1.8,.8,IN,true);plant(-3.2,0,-31.3);
 sign('共用ラウンジ',-4.4,2.6,-31.85,2.6,.5);sign('今週の掃除当番',-11.9,1.8,-27,1.8,.9,Math.PI/2,'#1f2a24','#fff')});
 /* 103号室は大浴場 */
 tag(0,()=>{const x=-2.4;plane(x+2.4,.05,-27.5,4.6,8.8,new THREE.MeshStandardMaterial({map:T.tile,color:0xcfe0e4,roughness:.15}),0,-Math.PI/2);
@@ -557,7 +558,7 @@ const NO=[['104','105'],['201','202','203','205','206'],['301','302','303','305'
 for(let f=0;f<3;f++)for(let k=f?0:3;k<5;k++){const x=-12+k*4.8,y=f*H,no=NO[f][f?k:k-3],n=f*5+k,c=[0x2f5f9e,0x8a3f32,0x3f6f62,0xd8a520,0x6a4c7d][n%5],empty=no=='305';
 sign(no,x+2.15,y+2,-22.89,.45,.25);
 tag(f,()=>{B(x+2.4,y,-27.5,4.64,.04,8.9,empty?0x555a63:WOOD);B(x+1.2,y+.04,-23.6,1.3,.02,1,0x9a9a96);
-B(x+.9,y,-25.3,1.5,2.4,1.8,IN,true);B(x+1.66,y,-25.3,.04,2,.8,0xb9c0c8);
+B(x+.8,y,-26.6,1.3,2.4,1.6,IN,true);B(x+1.46,y,-26.6,.04,2,.8,0xb9c0c8);
 B(x+4.3,y,-24.6,.7,.85,1.8,IN,true);B(x+4.3,y+.86,-24.6,.72,.04,1.82,0xb9c0c8);B(x+4.3,y+.9,-24.1,.45,.03,.5,0x15171c);B(x+4.35,y,-25.95,.65,1.5,.65,0xd8d4cb,true);
 if(empty){B(x+1.2,y,-29.8,1.3,.35,2.3,0x55504c,true);B(x+3.2,y+.45,-31.1,.55,.08,.55,0x4a2f22,true);B(x+3.2,y+.5,-30.85,.55,.7,.07,0x4a2f22);B(x+3.2,y,-31.1,.08,.45,.08,0x4a2f22);sign('…まだいる？',x+.1,y+1.6,-28,1.6,.5,Math.PI/2,'#d8d4cb','#7a1010');return}
 B(x+1,y,-30.3,1.3,.35,2.4,0x4a2f22,true);B(x+1,y+.35,-30.3,1.2,.18,2.3,IN);B(x+1,y+.53,-30,1.24,.08,1.6,c);B(x+1,y+.53,-31.2,.8,.14,.4,IN);
@@ -691,10 +692,14 @@ for(const n in MAPS){const b=document.createElement('button');b.textContent=n;b.
 {const b=document.createElement('button');b.textContent='閉じる';b.onclick=()=>{mapOpen=false;mp.style.display='none'};document.getElementById('mb').append(b)}
 function openMap(){mapOpen=true;for(const k in keys)keys[k]=0;mp.style.display='block';drawMap('1F')}
 function botTick(){bot.visible=py>-1&&py<2;const a=Math.atan2(px-BX,pz-BZ);head.rotation.y+=(Math.max(-1.1,Math.min(1.1,a))-head.rotation.y)*.06}
+const ob=document.createElement('button');ob.style.cssText='position:absolute;left:50%;bottom:190px;transform:translateX(-50%);display:none;font-size:16px;padding:12px 22px;z-index:2';V.append(ob);
+let near=null;ob.onclick=()=>{if(near)toggleDoor(near)};addEventListener('keydown',e=>{if(e.code==='KeyE'&&near)toggleDoor(near)});
+function nearDoor(){let best=2.4;near=null;for(const d of doors){const b=d.solid;if(Math.abs(b[2]-py)>1.2)continue;const k=Math.hypot(px-Math.max(b[0],Math.min(b[1],px)),pz-Math.max(b[4],Math.min(b[5],pz)));if(k<best){best=k;near=d}}
+ob.style.display=near&&!mapOpen&&!car.className?'block':'none';if(near)ob.textContent=near.open?'扉を閉める':'扉を開ける'}
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),k=(a,b)=>keys[a]||keys[b]?1:0;
 const f=k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),r=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),v=(k('ShiftLeft','ShiftRight')?11:5)*dt;
 const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*v;
-if(!car.className&&!mapOpen){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();
+if(!car.className&&!mapOpen){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();nearDoor();
 moveDoors(dt);C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
 </script></body></html>
