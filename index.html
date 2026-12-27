@@ -744,15 +744,37 @@ if(!fk){if(k)relocate(k);return}
 if(k&&k!==fk){away+=dt;if(away>6){relocate(k);away=0}}else away=0;
 const g=grid(fk),f=foe.position,dist=Math.hypot(px-f.x,pz-f.z),same=k===fk;
 foe.visible=Math.abs(py-f.y)<2.5;
-const spotted=same&&dist<13&&sees(g,px,pz);if(spotted){if(!chasing)tone(160,60,.9,.3,'sawtooth');chasing=true;lost=0}else lost+=dt;
-if(chasing&&(lost>3||dist>17||!same))chasing=false;
+const spotted=!hidden&&same&&dist<13&&sees(g,px,pz);if(spotted){if(!chasing)tone(160,60,.9,.3,'sawtooth');chasing=true;lost=0}else lost+=dt;
+if(chasing&&(hidden||lost>3||dist>17||!same)){chasing=false;path=[]}
 think-=dt;if(think<=0||!path.length&&chasing){think=chasing?.3:1;const from=openCell(g,f.x,f.z);if(chasing){const to=openCell(g,px,pz);path=from>=0&&to>=0&&findPath(g,from,to)||[]}else if(!path.length){for(let i=0;i<6&&!path.length;i++){const near2=i<2,x=near2?px+(Math.random()-.5)*14:GX+Math.random()*GW*CS,z=near2?pz+(Math.random()-.5)*14:GZ+Math.random()*GH*CS;if(!inArea(fk,x,z))continue;const to=openCell(g,x,z);path=from>=0&&to>=0&&findPath(g,from,to)||[]}}}
 let step=(chasing?5:2.6)*dt;while(step>0&&path.length){const[x,z]=path[0],dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz);if(d>.02)foe.rotation.y=Math.atan2(dx,dz);if(d<=step){f.x=x;f.z=z;step-=d;path.shift()}else{f.x+=dx/d*step;f.z+=dz/d*step;step=0}}
 if(chasing&&dist<2)foe.rotation.y=Math.atan2(px-f.x,pz-f.z);
 for(const d of doors){const b=d.solid;if(!d.open&&Math.abs(b[2]-f.y)<1&&f.x>b[0]-.9&&f.x<b[1]+.9&&f.z>b[4]-.9&&f.z<b[5]+.9&&path.length)toggleDoor(d)}
 foe.rotation.z=Math.sin(performance.now()/(chasing?90:220))*.07;
 if(chasing){beat-=dt;if(beat<=0){beat=Math.max(.35,dist/14);tone(70,40,.18,.5,'sine')}}
-if(same&&dist<.85&&(dist<.5||sees(g,px,pz)))gameOver()}
+if(!hidden&&same&&dist<.85&&(dist<.5||sees(g,px,pz)))gameOver()}
+/* 隠れ場所と、近づくと出るボタン(ハッチ・はしご) */
+const spots=[];let hidden=null;
+const sbn=document.createElement('button');sbn.style.cssText='position:absolute;left:50%;bottom:245px;transform:translateX(-50%);display:none;font-size:16px;padding:12px 22px;z-index:6;background:#14532d;color:#fff';V.append(sbn);
+const veil=document.createElement('div');veil.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;z-index:1';V.append(veil);
+/* (x,z)=中心, (fx,fz)=正面の向き */
+function hideSpot(type,x,y,z,fx,fz,level){const g=new THREE.Group(),wc=type==='wc',w=wc?1.3:1.8,d=wc?1.4:.55,h=wc?2.25:2.05;g.position.set(x,y,z);g.rotation.y=Math.atan2(fx,fz);(level<0?S:levels[level]).add(g);
+const b=(bw,bh,bd,c,bx,by,bz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat(c));o.position.set(bx,by,bz);g.add(o)};
+if(wc){for(const k of[-1,1])b(.06,h,d,0xd8d4cb,k*w/2,h/2,0);b(w,h,.06,0xd8d4cb,0,h/2,-d/2);b(w-.12,h-.35,.05,0x3f6f62,0,h/2+.05,d/2);b(.1,.1,.08,0xb9c0c8,w/2-.22,1.1,d/2+.04)}
+else{b(w,h,d,0x56677d,0,h/2,0);for(let i=0;i<3;i++){const c=(i-1)*w/3;b(w/3-.03,h-.1,.03,0x777c84,c,h/2,d/2+.01);for(let j=0;j<4;j++)b(.3,.025,.02,0x15171c,c,1.62+j*.07,d/2+.03);b(.04,.16,.04,0xb9c0c8,c+w/6-.1,1.1,d/2+.04)}}
+const lb=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),new THREE.MeshBasicMaterial({map:canv(256,64,q=>{q.fillStyle='#14532d';q.fillRect(0,0,256,64);q.fillStyle='#fff';q.font='bold 30px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(wc?'WC 隠れられる':'ロッカー 隠れられる',128,33)})}));lb.position.set(0,h+.16,d/2);g.add(lb);
+const ex=Math.abs(fx)?d:w,ez=Math.abs(fx)?w:d;solids.push([x-ex/2,x+ex/2,y,y+h,z-ez/2,z+ez/2]);
+spots.push({x,y,z,fx,fz,type,out:d/2+.55,label:wc?'トイレに隠れる':'ロッカーに隠れる'})}
+for(let f=0;f<8;f++){const y=f*4;hideSpot('locker',-5.38,y,-10,1,0,f);hideSpot('wc',4.98,y,-10,-1,0,f)}
+hideSpot('locker',-24.8,0,-.55,0,-1,0);hideSpot('locker',27.55,0,-10.6,-1,0,0);
+for(let n=0;n<3;n++)hideSpot('locker',-8.6,n*3.2,-22.6,0,1,-1);
+spots.push({type:'hatch',x:9.6,y:6.4,z:-27.5,label:'ハッチを開ける'},{type:'ladder',x:9,y:-12,z:-22.9,label:'はしごを上る'});
+let nearS=null;
+function unhide(move){if(!hidden)return;if(move){px=hidden.x+hidden.fx*hidden.out;pz=hidden.z+hidden.fz*hidden.out}hidden=null;veil.style.display='none';sfx('door')}
+sbn.onclick=()=>{if(hidden)return unhide(true);const t=nearS;if(!t)return;if(t.type==='hatch')return useSecret('down');if(t.type==='ladder')return useSecret('up');
+hidden=t;px=t.x;pz=t.z;yaw=Math.atan2(-t.fx,-t.fz);pitch=0;sfx('door');veil.style.display='block';veil.style.background=t.type==='wc'?'linear-gradient(90deg,#000 0 44%,transparent 44% 56%,#000 56%)':'repeating-linear-gradient(180deg,#000 0 46px,transparent 46px 60px)'};
+function spotTick(){if(hidden&&(Math.hypot(px-hidden.x,pz-hidden.z)>.1||Math.abs(py-hidden.y)>.5))unhide(false);nearS=null;let best=1.7;if(!hidden)for(const t of spots){if(Math.abs(py-t.y)>1.2)continue;const k=Math.hypot(px-t.x,pz-t.z);if(k<best){best=k;nearS=t}}
+const show=(hidden||nearS)&&!mapOpen&&!car.className&&!caught;sbn.style.display=show?'block':'none';if(show)sbn.textContent=hidden?'出る(今は安全)':nearS.label;if(hidden)ob.style.display='none'}
 cull();snap();
 const clock=new THREE.Clock();
 function showError(t){let m=document.getElementById('err');if(!m){m=document.createElement('div');m.id='err';m.style.cssText='position:absolute;left:8px;right:8px;top:45%;background:#fff;color:#900;border:2px solid #900;padding:10px;font-size:13px;z-index:20';m.onclick=()=>location.reload();V.append(m)}m.textContent=t+'(タップで再読み込み)'}
@@ -761,6 +783,6 @@ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showErro
 (function loop(){requestAnimationFrame(loop);try{var dt=Math.min(clock.getDelta(),.05);const k=(a,b)=>keys[a]||keys[b]?1:0;
 const f=k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),r=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),v=(running||k('ShiftLeft','ShiftRight')?9:5)*dt;
 const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*v;
-if(!car.className&&!mapOpen){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();nearDoor();enemyTick(dt);
+if(!car.className&&!mapOpen&&!hidden){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();nearDoor();enemyTick(dt);spotTick();
 moveDoors(dt)}catch(e){showError('エラー: '+e.message)}C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
 </script></body></html>
