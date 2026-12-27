@@ -515,11 +515,11 @@ let n;if(isPlane){n=new THREE.ShapeGeometry(sh);const u=n.attributes.uv;for(let 
 const stepM=mat(0x9a9a96),nose=mat(0xf2c200),stairs=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;S.add(o)};
 for(let f=0;f<7;f++)for(const k of[-1,1]){const y=f*4,xi=k*6.5,xo=k*7.8;for(let i=0;i<10;i++){const z=-9.1-i*.2,a=y+(i+1)*.2,b=y+2+(i+1)*.2,z2=-10.9+i*.2;stairs(1.3,.2,.2,stepM,xi,a-.1,z);stairs(1.3,.02,.04,nose,xi,a+.01,z+.08);stairs(1.3,.2,.2,stepM,xo,b-.1,z2);stairs(1.3,.02,.04,nose,xo,b+.01,z2-.08)}
 stairs(2.6,.16,1,stepM,k*7.15,y+1.92,-11.5);stairs(2.6,.16,1,stepM,k*7.15,y+3.92,-8.5);beam([k*7.15,y+1,-9],[k*7.15,y+3,-11],.04,0xc8322b);beam([k*7.15,y+3,-11],[k*7.15,y+5,-9],.04,0xc8322b);stairs(1,.05,.1,bulb,k*7.15,y+3.7,-8.2)}
-function inGal(x,z){return x>18&&x<28&&z>-12&&z<0}
+function inGal(x,z){return py>-1&&x>18&&x<28&&z>-12&&z<0}
 function galY(x,z){if(!inGal(x,z))return py>.5?false:null;const c=[],well=x>26.3&&z<-2&&z>-8.5,st2=x>22.25&&x<23.75&&z>-10.4&&z<-5.6;
 if(!well)c.push(0);else c.push(4.6*(-2-z)/6.5);if(!well&&!st2)c.push(4.6);if(st2)c.push(4.6+3.2*(z+10.4)/4.8);if(Math.hypot(x-23,z+3.2)<2.45)c.push(7.8);
 let best=false,gap=.6;for(const h of c)if(Math.abs(h-py)<gap){best=h;gap=Math.abs(h-py)}return best}
-function stairY(x,z){const gy=galY(x,z);if(gy!==null)return gy;if(x>12.2&&x<15.9&&z>-28&&z<-21){let best=false,gap=.7;for(let n=0;n<3;n++){const c=z<-26?n*3.2+1.6:x>14?n*3.2+1.6+(z+26)*.32:n*3.2+(-21-z)*.32;if(c<=6.41&&Math.abs(c-py)<gap){best=c;gap=Math.abs(c-py)}}return best}const a=Math.abs(x);if(!(a>5.8&&a<8.5&&z>-12&&z<-8))return null;let best=false,gap=.7;for(let n=0;n<8;n++){const c=z>-9?4*n:z<-11?4*n+2:a>7.15?4*n+2+(z+11):4*n-9-z;if(c<=28.01&&Math.abs(c-py)<gap){best=c;gap=Math.abs(c-py)}}return best}
+function stairY(x,z){if(py<-6)return null;const gy=galY(x,z);if(gy!==null)return gy;if(x>12.2&&x<15.9&&z>-28&&z<-21){let best=false,gap=.7;for(let n=0;n<3;n++){const c=z<-26?n*3.2+1.6:x>14?n*3.2+1.6+(z+26)*.32:n*3.2+(-21-z)*.32;if(c<=6.41&&Math.abs(c-py)<gap){best=c;gap=Math.abs(c-py)}}return best}const a=Math.abs(x);if(!(a>5.8&&a<8.5&&z>-12&&z<-8))return null;let best=false,gap=.7;for(let n=0;n<8;n++){const c=z>-9?4*n:z<-11?4*n+2:a>7.15?4*n+2+(z+11):4*n-9-z;if(c<=28.01&&Math.abs(c-py)<gap){best=c;gap=Math.abs(c-py)}}return best}
 function walk(nx,nz){const h=stairY(nx,nz);if(h===false)return;const old=py;py=h===null?(stairY(px,pz)===null?py:(pz<-17?3.2:4)*Math.round(py/(pz<-17?3.2:4))):h;if(hit(nx,nz))py=old;else{px=nx;pz=nz}}
 /* エレベーター */
 const NAMES=['1F','2F','3F','4F','5F','6F','7F','屋上'],lifts=[];
@@ -735,10 +735,39 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4;if(i===4)continue;const x=23+Math.sin(a
 beam([23,7.8,-1.5],[23,8.8,-1.5],.05,0x777c84);beam([23,8.75,-1.7],[23,9.15,-1],.12,0xc9a14a);
 for(const a of[1.57,-1.57])box(23+Math.sin(a)*1.9,7.8,-3.2,.5,.45,1.6,0x7a1f27,true);
 box(23,11.6,-3.2,.03,.7,.03,0xc9a14a);const orb=new THREE.Mesh(new THREE.SphereGeometry(.22,20,14),bulb);orb.position.set(23,11.5,-3.2);S.add(orb);sign('ドーム展望室',23,8.3,-.75,1.4,.3,Math.PI,'#14306b','#fff')}
+const deepSpots=[];
+/* 地下迷路(B2): 本社・社員寮・駐機場の地下をつなぐ */
+{const first=S.children.length,Y=-24,X0=-18,Z0=-34,NX=14,NZ=8,C4=4;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const paper=canv(512,512,g=>{g.fillStyle='#b9a552';g.fillRect(0,0,512,512);for(let x=0;x<512;x+=32){g.fillStyle='rgba(90,70,10,.18)';g.fillRect(x,0,6,512);g.fillRect(x+16,0,2,512)}for(let i=0;i<40;i++){const x=rnd()*512,y=rnd()*512,r=10+rnd()*60,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(80,55,10,.22)');q.addColorStop(1,'rgba(80,55,10,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}});
+const rug2=canv(512,512,g=>{g.fillStyle='#6d5f33';g.fillRect(0,0,512,512);for(let i=0;i<20000;i++){g.fillStyle=`rgba(${rnd()<.5?'20,15,0':'220,200,130'},.18)`;g.fillRect(rnd()*512,rnd()*512,3,3)}});
+const tile=canv(512,512,g=>{g.fillStyle='#d8d2b4';g.fillRect(0,0,512,512);g.strokeStyle='#8d876c';g.lineWidth=5;for(let a=0;a<=512;a+=128){g.strokeRect(a,0,0,512);g.strokeRect(0,a,512,0)}});
+for(const t of[paper,rug2,tile])t.wrapS=t.wrapT=THREE.RepeatWrapping;tile.repeat.set(14,8);rug2.repeat.set(14,8);
+const wm=std({map:paper,roughness:.9}),w=NX*C4,d=NZ*C4,cx=X0+w/2,cz=Z0+d/2;
+box(cx,Y-.2,cz,w,.2,d,std({map:rug2,roughness:1}));box(cx,Y+3,cz,w,.2,d,std({map:tile,roughness:.9}));
+/* 迷路: 掘り進めてから、壁をいくつか抜いて回り道を作る */
+const E=[...Array(NX)].map(()=>[...Array(NZ)].map(()=>({r:1,f:1}))),seen=new Set(['0,0']),stack=[[0,0]];
+while(stack.length){const[i,j]=stack[stack.length-1],next=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<NX&&b<NZ&&!seen.has(a+','+b));if(!next.length){stack.pop();continue}const[a,b]=next[rnd()*next.length|0];if(a!==i)E[Math.min(a,i)][j].r=0;else E[i][Math.min(b,j)].f=0;seen.add(a+','+b);stack.push([a,b])}
+for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){if(rnd()<.22)E[i][j].r=0;if(rnd()<.22)E[i][j].f=0;const x=X0+i*C4,z=Z0+j*C4;
+if(i<NX-1&&E[i][j].r)box(x+C4,Y,z+C4/2,.3,3,C4+.3,wm,true);if(j<NZ-1&&E[i][j].f)box(x+C4/2,Y,z+C4,C4+.3,3,.3,wm,true);
+if((i+j*3)%4)box(x+2,Y+2.97,z+2,1.2,.04,.6,bulb);else box(x+2,Y+2.97,z+2,1.2,.04,.6,0x8d876c)}
+for(const z of[Z0,Z0+d])box(cx,Y,z,w,3,.3,wm,true);for(const x of[X0,X0+w])box(x,Y,cz,.3,3,d,wm,true);
+/* 違和感のある小物 */
+const chair4=(x,z,ry)=>{const g=new THREE.Group(),a=(w2,h,d2,px2,py2,pz2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w2,h,d2),mat(0x6b4a36));m.position.set(px2,py2,pz2);g.add(m)};a(.5,.07,.5,0,.46,0);a(.5,.6,.06,0,.78,.22);for(const i of[-.2,.2])for(const j of[-.2,.2])a(.05,.46,.05,i,.23,j);g.position.set(x,Y,z);g.rotation.y=ry;S.add(g)};
+chair4(8.9,-19.2,2.3);chair4(21,-9,.4);for(let i=0;i<9;i++)chair4(24+(i%3)*.8,-20.8+(i/3|0)*.8,Math.PI);
+for(const[x,z,ry]of[[-15.82,-20,Math.PI/2],[14,-33.82,0],[37.82,-8,-Math.PI/2]]){const m=(w2,h,c,o)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w2,h),mat(c));q.position.set(x+Math.sin(ry)*o,Y+h/2,z+Math.cos(ry)*o);q.rotation.y=ry;S.add(q)};m(1.3,2.3,0xf1ede4,.02);m(1.1,2.2,0x6b4a36,.03)}
+for(const[x,z,ry,t]of[[-10,-21.8,0,'非常口 →'],[6,-10.2,Math.PI,'← 非常口'],[22,-29.8,0,'出口はありません'],[34,-14.2,Math.PI,'ここは何階ですか？']])sign(t,x,Y+2.3,z,1.8,.4,ry,'#2f6b52','#fff');
+/* 地上への階段(迷路側と地上側) */
+const WAYS=[['本社',-4,0,-7.6,-4,-8],['社員寮',-3.6,0,-29,-4,-28],['駐機場',32,0,-31,32,-28]];
+for(const[name,sx,sy,sz,ux,uz]of WAYS){for(let i=0;i<5;i++)box(ux-1.2,Y+i*.3,uz-.9+i*.4,1,.3,.4,0x9a9a96);sign('▲ '+name+'へ',ux,Y+2.55,uz,1.7,.42,0,'#14306b','#fff');beam([ux,Y+2.75,uz],[ux,Y+3,uz],.02,0x555555);
+deepSpots.push({type:'deep',x:ux,y:Y,z:uz,to:[sx,sy,sz],label:name+'への階段を上る'});deepSpots.push({type:'deep',x:sx,y:sy,z:sz,to:[ux,Y,uz],label:'地下通路へ降りる'})}
+S.children.slice(first).forEach(o=>o.traverse(c=>c.userData.floor=12));
+/* 地上側の入口: 黄色い枠と札(こちらは地上の階に属する) */
+for(const[,x,y,z]of WAYS){const a=S.children.length;box(x,y+.07,z,1.3,.02,1.3,0x0a0a0a);for(const k of[-1,1]){box(x+k*.7,y+.06,z,.1,.06,1.5,0xf2c200);box(x,y+.06,z+k*.7,1.5,.06,.1,0xf2c200)}box(x-.85,y,z,.07,1.3,.07,0x777c84);sign('▼ 地下通路',x-.85,y+1.45,z,.9,.26,0,'#111','#f2c200');if(z<-16)S.children.slice(a).forEach(o=>o.traverse(c=>c.userData.floor=undefined));}}
 /* 軽量化1: 照明は3個だけにして、プレイヤーに付いて動かす */
 const extra=[];S.traverse(o=>{if(o.isPointLight&&!lights.slice(0,3).includes(o))extra.push(o)});extra.forEach(o=>o.parent.remove(o));lights.length=Math.min(lights.length,3);
 /* 軽量化2: 物を階ごとに分け、同じ素材は1つにまとめる */
-const levels=[...Array(12)].map(()=>{const g=new THREE.Group();S.add(g);return g}),shell=new THREE.Group();S.add(shell);
+const levels=[...Array(13)].map(()=>{const g=new THREE.Group();S.add(g);return g}),shell=new THREE.Group();S.add(shell);
 function levelOf(o){if(o.userData.floor!==undefined)return o.userData.floor;const b=new THREE.Box3().setFromObject(o);if(b.min.y>=27.9&&b.max.x<19&&b.min.x>-19&&b.min.z>-17&&b.max.z<1)return 7;
 if(o.material===glass||b.min.x<-29.9||b.max.x>27.9||b.min.z<-15.9||b.max.z>-.08)return -1;const f=Math.floor((b.min.y+.05)/4);return f>=0&&f<7&&b.max.y<=f*4+4.02?f:-1}
 S.updateMatrixWorld(true);
@@ -753,8 +782,8 @@ doors.forEach(d=>d.leaves.forEach(l=>levels[Math.max(0,Math.min(7,Math.round(d.s
 /* 軽量化3: 今いる階だけ描画。影は変化した時だけ計算 */
 R.shadowMap.autoUpdate=false;let state='';
 function cull(){const inside=px>-30&&px<28&&pz>-16&&pz<0,stair=stairY(px,pz)!==null;
-const gal=inGal(px,pz),vis=levels.map((g,f)=>gal?f<3||f===7:f===11?py<-1:py<-1?false:f>7?pz<-19&&pz>-34&&Math.abs(px)<13&&Math.round(py/3.2)===f-8:pz<-17?f===0||f===7:stair?Math.abs(f*4-py)<4.5:inside||py>2?f===Math.round(py/4):f===0||f===7);
-const key=vis.join();if(key!==state){state=key;levels.forEach((g,f)=>g.visible=vis[f]);R.shadowMap.needsUpdate=true}
+const gal=inGal(px,pz),vis=levels.map((g,f)=>gal?f<3||f===7:f===12?py<-18:py<-18?false:f===11?py<-1:py<-1?false:f>7?pz<-19&&pz>-34&&Math.abs(px)<13&&Math.round(py/3.2)===f-8:pz<-17?f===0||f===7:stair?Math.abs(f*4-py)<4.5:inside||py>2?f===Math.round(py/4):f===0||f===7);
+shell.visible=py>-18;const key=vis.join();if(key!==state){state=key;levels.forEach((g,f)=>g.visible=vis[f]);R.shadowMap.needsUpdate=true}
 [[-5,-3],[5,-3],[0,4]].forEach(([x,z],i)=>lights[i]&&lights[i].position.set(px+x,py+3.2,pz+z))}
 /* 音: sound/ フォルダの mp3 を読み込む(無いファイルは無音) */
 const noiseFiles=[],errors=[],VOL={bgm:.3,step:.6,door:.8,'ambient-in':.5,'ambient-out':.5},buf={},gains={};let ac=null,soundOn=false,walked=0,lx=px,lz=pz;
@@ -767,7 +796,7 @@ sb.onclick=async()=>{soundOn=!soundOn;sb.classList.toggle('on',soundOn);sb.textC
 function beep(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}
 function report(n){const m=document.createElement('div');m.style.cssText='position:absolute;right:8px;top:52px;background:var(--bg);border:1px solid var(--accent);padding:8px;font-size:12px;white-space:pre;z-index:4';m.textContent=['読み込み '+n+'/5','物音 '+noiseFiles.length+'/3',...errors,'(タップで閉じる)'].join('\n');m.onclick=()=>m.remove();V.append(m)}
 function soundTick(){const d=Math.hypot(px-lx,pz-lz);lx=px;lz=pz;if(d<1){walked+=d;if(walked>1.5){walked=0;sfx('step',.92+Math.random()*.16)}}
-if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27||pz<-23&&pz>-32&&Math.abs(px)<12||px<-18&&px>-40&&pz<-11.6&&pz>-34,q=blackout?.35:1,want={bgm:blackout?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
+if(!soundOn)return;const inside=px>-30&&px<28&&pz>-16&&pz<0&&py<27||pz<-23&&pz>-32&&Math.abs(px)<12||px<-18&&px>-40&&pz<-11.6&&pz>-34,q=blackout?.35:1,want={bgm:blackout||py<-18?0:VOL.bgm,'ambient-in':inside?VOL['ambient-in']*q:0,'ambient-out':inside?0:VOL['ambient-out']*q};
 for(const n in gains)if(gains[n].want!==want[n]){gains[n].want=want[n];gains[n].gain.setTargetAtTime(want[n],ac.currentTime,.4)}}
 /* 停電モード: 明かりは懐中電灯だけ、BGMを止めて時々物音 */
 let blackout=false,nextNoise=0;const swapped=[],cache=new Map();
@@ -908,10 +937,18 @@ for(let f=0;f<8;f++){const y=f*4;hideSpot('locker',-5.38,y,-10,1,0,f);hideSpot('
 hideSpot('locker',-24.8,0,-.55,0,-1,0);hideSpot('locker',27.55,0,-10.6,-1,0,0);
 for(let n=0;n<3;n++)hideSpot('locker',-8.6,n*3.2,-22.6,0,1,-1);
 spots.push({type:'hatch',x:-22.3,y:0,z:-10.5,label:'床下ハッチを開ける'},{type:'ladder',x:9,y:-12,z:-22.9,label:'はしごを上る'});
+spots.push(...deepSpots);
 let nearS=null;
 function unhide(move){if(!hidden)return;if(move){px=hidden.x+hidden.fx*hidden.out;pz=hidden.z+hidden.fz*hidden.out}hidden=null;veil.style.display='none';sfx('door')}
-sbn.onclick=()=>{if(hidden)return unhide(true);const t=nearS;if(!t)return;if(t.type==='talk')return talkTo(t.who);if(t.type==='hatch')return useSecret('down');if(t.type==='ladder')return useSecret('up');
+sbn.onclick=()=>{if(hidden)return unhide(true);const t=nearS;if(!t)return;if(t.type==='talk')return talkTo(t.who);if(t.type==='deep')return goDeep(t.to);if(t.type==='hatch')return useSecret('down');if(t.type==='ladder')return useSecret('up');
 hidden=t;px=t.x;pz=t.z;yaw=Math.atan2(-t.fx,-t.fz);pitch=0;sfx('door');veil.style.display='block';veil.style.background=t.type==='wc'?'linear-gradient(90deg,#000 0 44%,transparent 44% 56%,#000 56%)':'repeating-linear-gradient(180deg,#000 0 46px,transparent 46px 60px)'};
+const fade=document.createElement('div');fade.style.cssText='position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:5';V.append(fade);
+let moving=false;function goDeep([x,y,z]){if(moving)return;moving=true;mapOpen=true;fade.style.opacity=1;sfx('door');setTimeout(()=>{px=x;py=y;pz=z;pitch=0;document.getElementById('where').textContent=y<-18?'？？？':'地上';fade.style.opacity=0;mapOpen=false;moving=false},700)}
+/* 地下の霧と蛍光灯のうなり */
+const fog=new THREE.Fog(0x2a2408,4,26);let hum=null,deepNext=0;
+function deepTick(){const deep=py<-18;if(deep!==!!S.fog)S.fog=deep?fog:null;
+if(soundOn&&ac){if(!hum){hum=ac.createGain();hum.gain.value=0;hum.connect(ac.destination);for(const[f,v]of[[100,1],[200,.35],[301,.15]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g).connect(hum);o.start()}}if(hum.on!==deep){hum.on=deep;hum.gain.setTargetAtTime(deep?.045:0,ac.currentTime,.5)}}
+if(deep){const now=performance.now();if(!deepNext)deepNext=now+9000;else if(now>deepNext){noise();deepNext=now+12000+Math.random()*20000}}else deepNext=0}
 function spotTick(){if(hidden&&(Math.hypot(px-hidden.x,pz-hidden.z)>.1||Math.abs(py-hidden.y)>.5))unhide(false);nearS=null;let best=1.7;if(!hidden)for(const t of spots){if(Math.abs(py-t.y)>1.2)continue;const k=Math.hypot(px-t.x,pz-t.z);if(k<best){best=k;nearS=t}}
 const show=(hidden||nearS)&&!mapOpen&&!car.className&&!caught;sbn.style.display=show?'block':'none';if(show)sbn.textContent=hidden?'出る(今は安全)':nearS.label;if(hidden)ob.style.display='none'}
 /* タイトル画面 */
@@ -928,7 +965,7 @@ let wantSound=true;
 big('見学する','#14213d',()=>start(false));big('停電モード(ホラー)','#7a1010',()=>start(true));
 const snd=big('音:あり','transparent',()=>{wantSound=!wantSound;snd.textContent=wantSound?'音:あり':'音:なし'});
 line('ドラッグで見回し、右下のボタンで移動。扉はタップか「扉を開ける」。停電中の化け物からは、走るか、緑の札の場所に隠れて逃げます。','max-width:420px;font-size:12px;line-height:1.7');
-line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-11','font-size:11px;opacity:.6');
+line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-12','font-size:11px;opacity:.6');
 V.append(ttl);
 function openTitle(){if(blackout)setDark(false);titled=true;mapOpen=true;hidden=null;veil.style.display='none';running=false;for(const k in keys)keys[k]=0;px=0;py=0;pz=34;yaw=0;pitch=.3;ttl.style.display='flex'}
 {const b=document.createElement('button');b.textContent='タイトル';b.onclick=openTitle;document.getElementById('tm').append(b)}
@@ -1056,6 +1093,6 @@ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showErro
 (function loop(){requestAnimationFrame(loop);try{var dt=Math.min(clock.getDelta(),.05);const k=(a,b)=>keys[a]||keys[b]?1:0;
 const f=k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),r=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),v=(running||k('ShiftLeft','ShiftRight')?9:5)*dt;
 const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*v;
-if(!car.className&&!mapOpen&&!hidden){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();nearDoor();enemyTick(dt);spotTick();titleTick();
+if(!car.className&&!mapOpen&&!hidden){walk(Math.max(-60,Math.min(60,px+dx)),pz);walk(px,Math.max(-36,Math.min(70,pz+dz)))}follow();cull();soundTick();darkTick();botTick();nearDoor();enemyTick(dt);spotTick();titleTick();deepTick();
 moveDoors(dt)}catch(e){showError('エラー: '+e.message)}C.position.set(px,py+1.7,pz);C.rotation.set(pitch,yaw,0);R.render(S,C)})();
 </script></body></html>
