@@ -596,6 +596,32 @@ box(5.6,Y,-30.6,1.4,1,1,0x3b6e8f,true);box(5.6,Y+1,-30.6,1,.6,.8,0x9a9a96);for(c
 for(const x of[8.6,9.4])box(x,Y,-22.35,.08,3.5,.08,0xc9a574);for(let y=.3;y<3.4;y+=.35)box(9,Y+y,-22.35,.8,.06,.06,0xc9a574);paper(1.2,.3,9,Y+2.6,-22.45,Math.PI,['はしごをタップで戻る']);hot('up',9,Y+1.6,-22.4,1.2,3,.3);
 box(9,Y+3,-27,.25,.3,.25,bulb);
 S.children.slice(i0).forEach(o=>o.traverse(c=>{if(!c.userData.secret)c.userData.floor=11}))}
+/* 街並み(ハリボテ)。同じ素材はあとで1つにまとめて描画される */
+{const R2=(a,b)=>a+Math.random()*(b-a);
+const face=(base,draw)=>{const mk=lit=>{const t=canv(512,512,g=>{g.fillStyle=lit?'#000':base;g.fillRect(0,0,512,512);for(let j=0;j<4;j++)for(let i=0;i<4;i++)draw(g,i*128,j*128,lit)});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.25,.25);return t};const m=std({map:mk(false),emissive:0xffffff,emissiveMap:mk(true),roughness:.6});city.push(m);return m};
+const win=(g,x,y,w,h,lit,c)=>{g.fillStyle=lit?(Math.random()<.3?'#ffd28a':'#000'):c;g.fillRect(x,y,w,h);if(!lit){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x,y,w,h*.3);g.fillStyle='#d9dcdf';g.fillRect(x+w/2-2,y,4,h)}};
+const F=[face('#c9c4b8',(g,x,y,l)=>win(g,x+18,y+28,92,70,l,'#31465c')),
+face('#d8cdbb',(g,x,y,l)=>{win(g,x+10,y+16,108,84,l,'#3a4a58');if(!l){g.fillStyle='#8d8578';g.fillRect(x,y+88,128,34);g.fillStyle='#b7ae9f';for(let k=4;k<128;k+=14)g.fillRect(x+k,y+92,6,26)}}),
+face('#8f4a38',(g,x,y,l)=>{if(!l){g.fillStyle='rgba(0,0,0,.2)';for(let k=0;k<128;k+=12)g.fillRect(x,y+k,128,2);g.fillStyle='#e9e2d3';g.fillRect(x+30,y+22,68,86)}win(g,x+36,y+28,56,74,l,'#22303e')}),
+face('#50657c',(g,x,y,l)=>win(g,x+4,y+10,120,104,l,'#5a86ad'))];
+const roofM=0x777c84,bld=(x,z,w,d,h,n)=>{box(x,0,z,w,h,d,F[n%4],true);box(x,h,z,w+.3,.5,d+.3,roofM);box(x+R2(-w/4,w/4),h+.5,z,R2(2,4),R2(1,2.5),R2(2,4),0xb9c0c8);if(n%3==0){box(x-w/4,h+.5,z+d/5,1.8,1.6,1.8,0x9a9a96);box(x+w/3,h+.5,z,.1,3,.1,0x555555)}};
+/* 左右と背後の建物 */
+let n=0;for(let x=-52;x>-112;x-=12){bld(x,-4,10,9,R2(8,20),n++);bld(x,-22,10,10,R2(14,32),n++);bld(x,25,10,9,R2(7,16),n++);if(x<-86||x>-58)bld(x,-55,10,10,R2(18,44),n++)}
+for(let x=52;x<112;x+=12){bld(x,-4,10,9,R2(8,22),n++);bld(x,-22,10,10,R2(16,36),n++);bld(x,25,10,9,R2(7,18),n++);if(x>70)bld(x,-55,10,10,R2(20,48),n++)}
+for(let x=-48;x<=48;x+=12)bld(x,-72,10,10,R2(20,50),n++);
+/* 道路の向かい側の商店街 */
+const SHOPS=[['喫茶 ひだまり','#6b3f2a'],['中華そば','#b3261e'],['星の書店','#1f3a5f'],['くすり','#1d7a4a'],['青果 まるや','#d8861f'],['文具と画材','#4a4a86'],['クリーニング','#2b7fa8'],['定食屋','#7a1f27']];
+for(let i=0;i<10;i++){const x=-58+i*13,h=R2(7,15),[name,c]=SHOPS[i%8];bld(x,50,11,9,h,i+1);box(x,0,45.35,9.6,3,.2,0x2c2e34);for(const k of[-3,0,3])box(x+k,.2,45.2,2.6,2.3,.08,glass);box(x,3.25,44.7,10,.12,1.6,new THREE.Color(c).getHex());sign(name,x,3.9,45.3,6,.9,Math.PI,c,'#fff')}
+/* 脇道、電柱と電線、車、自販機、街路樹、信号、横断歩道 */
+for(const x of[-44,46]){box(x,.01,-20,5,.02,62,0x383a3f);for(let z=-48;z<9;z+=5)box(x,.035,z,.15,.01,2.5,0xf1ede4)}
+for(let x=-60;x<=60;x+=15){if(Math.abs(x)<20)continue;box(x,0,19,.3,9,.3,0x777c84,true);box(x,8.4,19,.12,.12,2,0x555555);box(x,6.8,19,.5,.8,.5,0x9a9a96)}
+for(const[a,b]of[[-60,-30],[30,60]])for(const[y,z]of[[8.5,18.2],[8.5,19.8],[7.6,19]])box((a+b)/2,y,z,b-a,.03,.03,0x15171c);
+const car=(x,z,c)=>{box(x,.35,z,4.2,.75,1.8,c,true);box(x-.2,1.1,z,2.3,.65,1.7,c);box(x-.2,1.18,z,2.34,.45,1.72,0x1c2a3a);for(const a of[-1.4,1.4])for(const b of[-.85,.85])box(x+a,0,z+b,.7,.7,.25,0x15171c)};
+car(-33,11.6,0xc8322b);car(-20,16.4,0xf1ede4);car(24,16.4,0x2f5f9e);car(38,11.6,0x555a63);car(-52,16.4,0xd8a520);
+for(const x of[-32,-19,6,19,32]){box(x,0,44,1,1.9,.8,[0xc8322b,0x2f5f9e,0xf1ede4][(x+60)%3|0],true);box(x,1,43.58,.8,.7,.03,0xeef6ff)}
+for(let x=-54;x<=54;x+=9){box(x,0,42,.25,1.8,.25,0x4a2f22,true);for(let i=0;i<3;i++)box(x,1.6+i*.55,42,1.8-i*.5,.6,1.8-i*.5,i%2?0x3f7d3a:0x5a9143)}
+box(0,0,43,130,.1,5,0x9a9a96);
+for(const x of[-26,27]){for(let z=10.2;z<18;z+=1.1)box(x,.04,z,3,.012,.55,0xf1ede4);box(x+2.2,0,18.6,.16,5,.16,0x777c84,true);box(x+2.2,5,18.6,1.5,.5,.35,0x2c2e34);[0x2fbf6f,0xf2c200,0xd32f2a].forEach((c,i)=>box(x+1.75+i*.45,5.1,18.4,.28,.3,.05,flat(c)))}}
 /* 軽量化1: 照明は3個だけにして、プレイヤーに付いて動かす */
 const extra=[];S.traverse(o=>{if(o.isPointLight&&!lights.slice(0,3).includes(o))extra.push(o)});extra.forEach(o=>o.parent.remove(o));lights.length=Math.min(lights.length,3);
 /* 軽量化2: 物を階ごとに分け、同じ素材は1つにまとめる */
@@ -788,7 +814,7 @@ let wantSound=true;
 big('見学する','#14213d',()=>start(false));big('停電モード(ホラー)','#7a1010',()=>start(true));
 const snd=big('音:あり','transparent',()=>{wantSound=!wantSound;snd.textContent=wantSound?'音:あり':'音:なし'});
 line('ドラッグで見回し、右下のボタンで移動。扉はタップか「扉を開ける」。停電中の化け物からは、走るか、緑の札の場所に隠れて逃げます。','max-width:420px;font-size:12px;line-height:1.7');
-line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-6','font-size:11px;opacity:.6');
+line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-7','font-size:11px;opacity:.6');
 V.append(ttl);
 function openTitle(){if(blackout)setDark(false);titled=true;mapOpen=true;hidden=null;veil.style.display='none';running=false;for(const k in keys)keys[k]=0;px=0;py=0;pz=34;yaw=0;pitch=.3;ttl.style.display='flex'}
 {const b=document.createElement('button');b.textContent='タイトル';b.onclick=openTitle;document.getElementById('tm').append(b)}
@@ -797,23 +823,48 @@ openTitle();
 /* 製作棟の奥の床下ハッチ(黄色い枠) */
 {const add=(w,h,d,c,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);levels[0].add(o)};
 add(1.5,.03,1.5,0x15171c,-22.3,.07,-10.5);add(1.3,.03,1.3,0x6b4a36,-22.3,.09,-10.5);add(.35,.05,.09,0xb9c0c8,-22.3,.12,-10.1);for(const k of[-1,1]){add(.12,.07,1.75,0xf2c200,-22.3+k*.8,.08,-10.5);add(1.75,.07,.12,0xf2c200,-22.3,.08,-10.5+k*.8)}}
-/* 社員食堂の2人: タヌキの代表と、灰色オオカミの社員 */
-function person(o){const g=new THREE.Group(),m=(c,x)=>std(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.75},x));g.position.set(o.x,4.23,o.z);levels[1].add(g);
-const add=(geo,mt,x,y,z,sx=1,sy=1,sz=1)=>{const e=new THREE.Mesh(geo,mt);e.position.set(x,y,z);e.scale.set(sx,sy,sz);e.castShadow=true;g.add(e);return e},B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),ball=r=>new THREE.SphereGeometry(r,24,16),cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,20),cone=(r,h)=>new THREE.ConeGeometry(r,h,16);
-const suit=std({map:canv(128,128,c=>{c.fillStyle=o.suit;c.fillRect(0,0,128,128);if(o.stripe){c.fillStyle='rgba(255,255,255,.35)';for(let x=4;x<128;x+=12)c.fillRect(x,0,2,128)}}),roughness:.85}),fur=m(o.fur),pale=m(o.pale),dk=m(o.dark),black=m(0x15120f,{roughness:.3});
-for(const k of[-1,1]){add(cy(.095,.075,.82),suit,k*.11,.48,0);add(ball(.1),m(o.shoe,{roughness:.35}),k*.12,.07,.06,1,.65,1.6);const a=add(cy(.075,.06,.62),suit,k*.31,1.14,0);a.rotation.z=k*.1;add(ball(.062),o.glove&&k>0?m(0xf4f4f4):fur,k*.345,.8,0,1,1.2,1)}
-add(cy(.25,.2,.68),suit,0,1.22,0,1,1,.72);add(B(.15,.3,.02),m(0xf2f2ee),0,1.4,.178);add(B(.06,.34,.02),m(o.tie),0,1.34,.192);for(const k of[-1,1])add(B(.07,.32,.025),suit,k*.1,1.4,.185).rotation.z=-k*.28;
-add(B(.08,.07,.015),m(0x2f5fbf),.15,1.34,.19);add(cy(.085,.1,.16),fur,0,1.62,0);
-add(ball(.2),fur,0,1.83,0,1.1,.98,.95);add(ball(.1),pale,0,1.76,.16,1.05,.75,o.snout);add(ball(.035),black,0,1.79,.16+.1*o.snout);
-for(const k of[-1,1]){if(o.mask)add(ball(.085),dk,k*.09,1.84,.135,1.15,.8,.5);add(ball(.05),pale,k*.085,1.91,.155,1.3,.45,.6);add(ball(.028),m(0xffffff),k*.085,1.85,.18,1.2,.8,.6);add(ball(.015),black,k*.085,1.848,.2);
-const e=add(cone(o.ear[0],o.ear[1]),fur,k*.15,2.0+o.ear[1]*.22,0);e.rotation.z=-k*.28;const inner=add(cone(o.ear[0]*.55,o.ear[1]*.65),pale,k*.152,2.0+o.ear[1]*.2,.045,1,1,.5);inner.rotation.z=-k*.28;
-const ch=add(cone(.08,.17),pale,k*.215,1.78,.02);ch.rotation.z=-k*2.0;if(o.glasses){add(new THREE.TorusGeometry(.058,.008,8,24),black,k*.087,1.848,.222,1.15,.85,1)}}
-if(o.glasses)add(B(.06,.01,.01),black,0,1.855,.222);
-if(o.tail){const t=add(cy(.09,.02,.6),fur,0,.82,-.3);t.rotation.x=.75}
-const tag=add(new THREE.PlaneGeometry(.7,.16),new THREE.MeshBasicMaterial({map:canv(256,58,c=>{c.fillStyle='#14213d';c.fillRect(0,0,256,58);c.fillStyle='#fff';c.font='bold 30px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.name,128,30)})}),0,2.4,0);
-solids.push([o.x-.3,o.x+.3,4,6,o.z-.25,o.z+.25]);o.g=g;return o}
-const boss=person({name:'代表 ホシノ',x:7.5,z:-3.6,fur:0x9a8268,pale:0xe2d3b8,dark:0x4a3a2c,suit:'#5a5a5e',stripe:1,tie:0xc24a42,shoe:0x7a4a2a,glasses:1,glove:1,mask:1,ear:[.085,.13],snout:1});
-const wolf=person({name:'社員 バルジ',x:9.4,z:-3.6,fur:0x676c74,pale:0xcfccc4,dark:0x3a3d44,suit:'#1f3a5f',tie:0x2f7d5a,shoe:0x222222,tail:1,ear:[.075,.2],snout:1.65});
+/* 社員食堂の2人: 向かい合わせで着席 */
+function person(o){const g=new THREE.Group(),head=new THREE.Group();g.position.set(o.x,4.23,o.z);g.rotation.y=o.ry;levels[1].add(g);head.position.set(0,1.33,0);g.add(head);
+const col=c=>new THREE.Color(c).convertSRGBToLinear(),m=(c,x)=>std(Object.assign({color:col(c),roughness:.7},x)),V3=(a)=>new THREE.Vector3(...a);
+const add=(to,geo,mt,x,y,z,sx=1,sy=1,sz=1)=>{const e=new THREE.Mesh(geo,mt);e.position.set(x,y,z);e.scale.set(sx,sy,sz);e.castShadow=true;to.add(e);return e},ball=r=>new THREE.SphereGeometry(r,32,22),B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+/* 手足: 2点を結ぶ丸い棒 */
+const limb=(a,b,r1,r2,mt)=>{const d=V3(b).sub(V3(a)),e=add(g,new THREE.CylinderGeometry(r2,r1,d.length(),20),mt,0,0,0);e.position.copy(V3(a)).addScaledVector(d,.5);e.quaternion.setFromUnitVectors(V3([0,1,0]),d.normalize());add(g,ball(r1),mt,...a);add(g,ball(r2),mt,...b)};
+const cloth=std({map:canv(512,512,c=>{c.fillStyle=o.suit;c.fillRect(0,0,512,512);for(let i=0;i<9000;i++){c.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},.06)`;c.fillRect(Math.random()*512,Math.random()*512,2,2)}if(o.stripe){c.fillStyle='rgba(235,235,235,.4)';for(let x=6;x<512;x+=22)c.fillRect(x,0,2,512)}}),roughness:.85});
+/* 顔の模様と毛並み(球の正面はu=0.25) */
+const skin=canv(1024,512,c=>{c.fillStyle=o.fur;c.fillRect(0,0,1024,512);const blob=(x,y,rx,ry,col2,a=0)=>{c.fillStyle=col2;c.beginPath();c.ellipse(x,y,rx,ry,a,0,7);c.fill()};
+blob(256,400,190,130,o.pale);if(o.mask){blob(180,255,80,50,o.dark,.45);blob(332,255,80,50,o.dark,-.45);blob(190,200,62,18,o.pale,-.2);blob(322,200,62,18,o.pale,.2)}else{blob(200,330,70,60,o.pale);blob(312,330,70,60,o.pale);blob(256,130,70,120,o.dark)}
+for(let i=0;i<5000;i++){const x=Math.random()*1024,y=Math.random()*512;c.strokeStyle=Math.random()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.14)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+(x<256?-7:7),y+9);c.stroke()}});
+const face2=std({map:skin,roughness:.9}),fur=m(o.fur,{roughness:.9}),pale=m(o.pale,{roughness:.9}),dk=m(o.dark),black=m('#15120f',{roughness:.15,metalness:.2}),white=m('#f4f2ee');
+/* 脚(座位)と靴 */
+for(const k of[-1,1]){limb([k*.11,.52,0],[k*.13,.53,.4],.105,.075,cloth);limb([k*.13,.53,.4],[k*.14,.1,.42],.075,.055,cloth);add(g,ball(.09),m(o.shoe,{roughness:.25}),k*.14,.06,.5,.95,.65,1.65)}
+/* 胴と腕(手はテーブルの上) */
+add(g,new THREE.LatheGeometry([[0,.46],[.2,.47],[.19,.62],[.24,.86],[.27,1.02],[.2,1.12],[.08,1.17],[0,1.17]].map(q=>new THREE.Vector2(...q)),32),cloth,0,0,0,1,1,.72);
+for(const k of[-1,1]){limb([k*.27,1.02,0],[k*.34,.82,.14],.082,.062,cloth);limb([k*.34,.82,.14],[k*.17,.83,.4],.062,.048,cloth);const paw=o.glove&&k<0?white:fur;add(g,ball(.055),paw,k*.14,.815,.46,1,.65,1.3);for(const f of[-.03,0,.03])limb([k*.14+f,.815,.48],[k*.13+f,.8,.54],.016,.012,paw)}
+/* 襟・ネクタイ・上着 */
+add(g,B(.14,.3,.02),white,0,.97,.178);add(g,B(.055,.27,.02),m(o.tie),0,.93,.193);add(g,new THREE.OctahedronGeometry(.038),m(o.tie),0,1.08,.19);
+for(const k of[-1,1]){add(g,B(.085,.07,.02),white,k*.055,1.12,.17).rotation.z=k*.7;add(g,B(.075,.34,.025),cloth,k*.095,.98,.19).rotation.z=-k*.3}
+for(const y of[.72,.63])add(g,ball(.018),black,.02,y,.18);add(g,B(.1,.012,.02),black,.13,.96,.2);
+if(o.stripe)add(g,new THREE.ConeGeometry(.045,.06,4),white,.13,.99,.19);add(g,new THREE.CylinderGeometry(.04,.04,.012,20),m('#2f5fbf',{metalness:.5}),.14,.9,.2).rotation.x=Math.PI/2;
+if(o.tail){limb([0,.56,-.18],[.05,.4,-.42],.06,.095,fur);limb([.05,.4,-.42],[.09,.18,-.5],.095,.02,fur)}
+add(g,new THREE.CylinderGeometry(.075,.095,.14,20),fur,0,1.19,0);
+/* 頭 */
+add(head,ball(.2),face2,0,0,0,1.1,.96,.96);
+const L=o.snout;add(head,new THREE.CylinderGeometry(.045,.1,.15*L,28),pale,0,-.062,.14+.05*L,1.1,1,.8).rotation.x=Math.PI/2;add(head,ball(.047),pale,0,-.062,.14+.125*L,1.1,.82,1);
+add(head,ball(.03),black,0,-.035,.165+.125*L,1.3,.9,1);add(head,B(.004,.035,.004),dk,0,-.075,.19+.125*L);for(const k of[-1,1])add(head,B(.05,.005,.005),dk,k*.024,-.097,.16+.11*L).rotation.z=k*.25;
+for(const k of[-1,1]){add(head,ball(.032),white,k*.082,.022,.17,1.15,.8,.55);add(head,ball(.017),m(o.iris,{roughness:.1}),k*.08,.018,.187,1,1,.5);add(head,ball(.009),black,k*.08,.018,.196,1,1,.5);add(head,ball(.004),flat(0xffffff),k*.08+.006,.025,.201);
+add(head,B(.085,.018,.035),fur,k*.082,.043,.178).rotation.z=k*o.brow;add(head,B(.08,.012,.02),dk,k*.085,.075,.178).rotation.z=k*(o.brow+.1);
+const sh=new THREE.Shape(),eh=o.ear;sh.moveTo(-.075,0);sh.quadraticCurveTo(-.06,eh*.8,0,eh);sh.quadraticCurveTo(.06,eh*.8,.075,0);
+for(const[mt,sc,z]of[[dk,1,-.04],[pale,.62,.002]]){const e=add(head,new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2}),mt,k*.135,.13+(1-sc)*.02,z,sc,sc,sc);e.rotation.z=-k*.3}
+for(let i=0;i<7;i++){const a=-.15-i*.22,t=add(head,new THREE.ConeGeometry(.036,.11+(i%2)*.04,7),i>2?pale:fur,k*Math.cos(a)*.205,Math.sin(a)*.17,.02-(i%3)*.03);t.rotation.z=-k*(1.57-a)}
+for(const y of[-.055,-.075,-.095])add(head,B(.14,.0025,.0025),white,k*.14,y,.15+.08*L).rotation.z=k*(y+.075)*6;
+if(o.glasses){add(head,new THREE.TorusGeometry(.054,.0075,10,32),black,k*.083,.018,.222,1.18,.85,1);add(head,B(.012,.012,.22),black,k*.16,.022,.12)}}
+if(o.glasses)add(head,B(.045,.01,.01),black,0,.03,.225);
+const tag=add(g,new THREE.PlaneGeometry(.6,.14),new THREE.MeshBasicMaterial({map:canv(256,58,c=>{c.fillStyle='#14213d';c.fillRect(0,0,256,58);c.fillStyle='#fff';c.font='bold 30px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.name,128,30)}),side:THREE.DoubleSide}),0,1.78,0);tag.rotation.y=-o.ry+Math.PI/2;
+o.g=g;o.head=head;return o}
+const boss=person({name:'代表 ホシノ',x:5.05,z:-3.35,ry:0,fur:'#9a8268',pale:'#e6d8bd',dark:'#4f3d2e',suit:'#57575c',stripe:1,tie:'#c24a42',shoe:'#7a4a2a',iris:'#3a2414',brow:0,glasses:1,glove:1,mask:1,ear:.11,snout:1});
+const wolf=person({name:'社員 バルジ',x:5.05,z:-1.85,ry:Math.PI,fur:'#6a6f78',pale:'#d6d2c8',dark:'#3b3e46',suit:'#1f3a5f',tie:'#2f7d5a',shoe:'#222226',iris:'#c28a1e',brow:.16,tail:1,ear:.17,snout:1.7});
+/* ホシノの前のラーメン */
+for(const[r1,r2,h,c,y]of[[.14,.09,.1,0x7a1f27,5.05],[.125,.125,.012,0xd8a05a,5.1]]){const e=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,28),mat(c));e.position.set(5.05,y,-2.85);levels[1].add(e)}
 /* 会話。[返事, {質問:次の話題}] */
 boss.talk={top:['ようこそお越しくださいました。代表のホシノです。何なりとお尋ねください。',{'会社について教えてください':'co','5周年おめでとうございます':'five','キニスンナ0号とは何ですか？':'kn'}],
 co:['星野製作所は、小さな工房から始まりました。今では本社に加えて社員寮もございます。社員の皆さんには頭が上がりません。',{'ほかのお話を聞く':'top','社員寮はどこですか？':'dorm'}],
@@ -828,7 +879,7 @@ sec:['ここだけの話ですよ。製作棟のいちばん奥、積み下ろ�
 const dlg=document.createElement('div');dlg.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;display:none;z-index:8;background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:12px;font-size:15px;line-height:1.7';V.append(dlg);
 function say2(who,key){const[text,choices]=who.talk[key];dlg.textContent='';const n=document.createElement('b'),t=document.createElement('div');n.textContent=who.name;t.textContent=text;t.style.margin='4px 0 8px';dlg.append(n,t);
 for(const[label,next]of[...Object.entries(choices),['会話を終える',null]]){const b=document.createElement('button');b.textContent=label;b.style.margin='3px';b.onclick=()=>{if(next)return say2(who,next);dlg.style.display='none';mapOpen=false};dlg.append(b)}}
-function talkTo(who){mapOpen=true;for(const k in keys)keys[k]=0;who.g.rotation.y=Math.atan2(px-who.x,pz-who.z);yaw=Math.atan2(px-who.x,pz-who.z);pitch=-.05;dlg.style.display='block';say2(who,'top')}
+function talkTo(who){mapOpen=true;for(const k in keys)keys[k]=0;who.head.rotation.y=Math.max(-1.2,Math.min(1.2,((Math.atan2(px-who.x,pz-who.z)-who.g.rotation.y+9.4248)%6.2832)-3.1416));yaw=Math.atan2(px-who.x,pz-who.z);pitch=-.05;dlg.style.display='block';say2(who,'top')}
 for(const c of[boss,wolf])spots.push({type:'talk',who:c,x:c.x,y:4,z:c.z,label:c.name+'に話しかける'});
 cull();snap();
 const clock=new THREE.Clock();
