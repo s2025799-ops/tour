@@ -192,7 +192,7 @@ facade(31,0,-48,13,42,9,'#b9bcbf','#24313f');facade(46,0,-55,28,50,12,'#8f969e',
 for(const x of[37,55]){facade(x,50,-55,10,26,10,'#8f969e','#2b6ca8');box(x,76,-55,6,3,8,0x777c84);art(3,3,x,70,-49.8,(g,w)=>{g.fillStyle='#e8e8e8';g.beginPath();g.arc(128,128,120,0,7);g.fill()});beam([x,79,-55],[x,86,-55],.15,0xc8322b)}
 /* 操作 */
 let px=0,py=0,pz=34,yaw=0,pitch=.3,cur=0;const keys={};
-const places=[['RF',0,28,-5.8,'屋上 RF'],['7F',0,24,-5,'7F 来賓室・代表室・展望室'],['6F',0,20,-5.8,'6F サーバー室・フォーカスブース'],['5F',2,16,-5,'5F オフィス'],['4F',2,12,-5,'4F オフィス'],['3F',2,8,-5,'3F オフィス'],['2F',9,4,-6,'2F 社員食堂・カフェテリア'],['1F',0,0,-1.5,'1F エントランス・貸会議室'],['製作棟',-22.3,0,-2,'製作棟'],['ギャラリー',23,0,-2,'ギャラリー(一般公開)'],['外観',0,0,34,'本社ビル前'],['社員寮',0,0,-18.5,'社員寮 ほしの荘']];
+const places=[['RF',0,28,-5.8,'屋上 RF'],['7F',0,24,-5,'7F 来賓室・代表室・展望室'],['6F',0,20,-5.8,'6F サーバー室・フォーカスブース'],['5F',2,16,-5,'5F オフィス'],['4F',2,12,-5,'4F オフィス'],['3F',2,8,-5,'3F オフィス'],['2F',9,4,-6,'2F 社員食堂・カフェテリア'],['1F',0,0,-1.5,'1F エントランス・貸会議室'],['製作棟',-22.3,0,-2,'製作棟'],['ギャラリー',23,0,-2,'ギャラリー(一般公開)'],['外観',0,0,34,'本社ビル前'],['社員寮',0,0,-18.5,'社員寮 ほしの荘'],['駐機場',33,0,-9,'WERK airline 駐機場']];
 const $=id=>document.getElementById(id);
 function group(el,names,fn,first){const bs=names.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{bs.forEach(o=>o.classList.toggle('on',o==b));fn(i)};$(el).append(b);return b});bs[first].click()}
 group('fl',places.map(p=>p[0]),i=>{const p=places[i];lights.forEach(l=>l.position.y=(i>0&&i<8?p[2]:0)+3.3);px=p[1];py=p[2];pz=p[3];yaw=0;pitch=i==10?.3:0;$('where').textContent=p[4]},10);
@@ -659,6 +659,36 @@ for(const x of[-5,0,5])worker(x,0,-5.4,0,true,false);worker(10.4,0,-1.3,Math.PI/
 for(const[x,z]of[[-14.5,-2.6],[-10.5,-5.4],[-2.5,-2.6],[1.5,-5.4]])for(const d of[-1,1])if(rnd(.75))worker(x+d*.45,4.2,z+d*.75,d<0?0:Math.PI,true,false);
 worker(-24.8,0,-2.3,-Math.PI/2,false);worker(-24.8,0,-4.6,-Math.PI/2,false);worker(-20.4,0,-2.6,Math.PI/2,false);worker(24,0,-8.4,Math.PI,false);worker(11,28.2,-3.4,.4,false);worker(-7.2,0,-28,0,false);
 for(const x of[-12,13])for(const f of[1,6])worker(x,f*4+.2,f===1?-8:-8.6,x<0?1.2:-1.2,false)}
+/* WERK airline 駐機場とオリジナルVTOL機(可変ダクトファン式) */
+{const CX=36.5,CZ=-23,WHITE=0xf4f6f8,NAVY=0x14306b,SKY=0x2f8fe0,DK=0x23262e,MT=0x9aa3ad;
+const put=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,typeof c=='number'?mat(c):c);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;S.add(m);return m};
+box(CX,.01,CZ,13,.04,22,0x55595f);for(const k of[-1,1]){box(CX+k*6.2,.04,CZ,.15,.02,21.4,0xf2c200);box(CX,.04,CZ+k*10.7,12.5,.02,.15,0xf2c200);for(let z=-9;z<=9;z+=6)box(CX+k*6.4,0,CZ+z,.2,.35,.2,flat(0x39a0ff))}
+const ring=put(new THREE.RingGeometry(4.6,4.85,64),mat(0xf1ede4),CX,.065,CZ);ring.rotation.x=-Math.PI/2;
+/* 胴体: 機首は手前向き */
+const body=put(new THREE.LatheGeometry([[0,-5.6],[.3,-5.3],[.75,-3.8],[1.15,-1.8],[1.2,1.6],[1.05,3.2],[.7,4.5],[.3,5.2],[0,5.4]].map(q=>new THREE.Vector2(...q)),32),std({color:0xf4f6f8,roughness:.25,metalness:.35}),CX,2.4,CZ);body.rotation.x=Math.PI/2;
+const nose=put(new THREE.SphereGeometry(.78,32,16,0,7,0,1.25),std({color:0x0c1a33,roughness:.05,metalness:.8}),CX,2.78,CZ+3.7);nose.scale.set(1,.75,1.5);nose.rotation.x=.55;
+for(const k of[-1,1]){box(CX+k*1.19,2.02,CZ-.1,.06,.16,5.2,NAVY);box(CX+k*1.2,1.86,CZ-.1,.05,.08,5.2,SKY);for(let i=0;i<6;i++){const w=put(new THREE.CircleGeometry(.19,24),mat(0x0c1a33),CX+k*1.215,2.62,CZ+1.8-i*.66);w.rotation.y=k*Math.PI/2}
+sign('WERK airline',CX+k*1.235,2.3,CZ-.7,3.2,.42,k*Math.PI/2,'#f4f6f8','#14306b');
+/* 主翼と先端のダクトファン(駐機中は上向き) */
+const wing=box(CX+k*2.6,2.9,CZ-.6,3.4,.18,1.7,WHITE);wing.rotation.z=k*.05;box(CX+k*2.6,2.93,CZ+.26,3.4,.12,.1,MT);
+const fx=CX+k*5.05;const duct=put(new THREE.CylinderGeometry(1.15,1.05,.75,40,1,true),std({color:0x14306b,roughness:.3,metalness:.4,side:THREE.DoubleSide}),fx,3.05,CZ-.6);
+for(const y of[2.68,3.43]){const t=put(new THREE.TorusGeometry(y>3?1.15:1.05,.07,10,48),MT,fx,y,CZ-.6);t.rotation.x=Math.PI/2}
+put(new THREE.CylinderGeometry(.24,.24,.55,20),DK,fx,3.05,CZ-.6);put(new THREE.ConeGeometry(.24,.35,20),MT,fx,3.5,CZ-.6);for(let i=0;i<7;i++){const a=i*.898,b=put(new THREE.BoxGeometry(.9,.04,.24),DK,fx+Math.cos(a)*.6,3.05,CZ-.6+Math.sin(a)*.6);b.rotation.order='YXZ';b.rotation.set(.35,-a,0)}
+/* 主脚 */
+beam([CX+k*.8,1.6,CZ-1.2],[CX+k*1.6,.45,CZ-1.4],.09,MT);const wh=put(new THREE.CylinderGeometry(.42,.42,.3,24),DK,CX+k*1.7,.45,CZ-1.4);wh.rotation.z=Math.PI/2;box(CX+k*1.05,1.3,CZ-1.2,.1,.6,.9,WHITE);
+/* 水平尾翼 */
+const ht=box(CX+k*1.15,4.75,CZ-5.35,2.3,.12,.9,WHITE);ht.rotation.y=-k*.22;box(CX+k*2.3,4.65,CZ-5.6,.1,.4,.7,SKY)}
+/* 垂直尾翼 */
+const fin=new THREE.Shape([[0,0],[2,0],[.75,2.2],[0,2.2]].map(q=>new THREE.Vector2(...q)));const f=put(new THREE.ExtrudeGeometry(fin,{depth:.16,bevelEnabled:false}),NAVY,CX-.08,2.6,CZ-5.55);f.rotation.y=-Math.PI/2;f.position.x=CX+.08;
+const emblem=(x,y,z,w,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({transparent:true,map:canv(256,256,g=>{g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='bold 62px sans-serif';g.fillText('WERK',128,128);g.font='24px sans-serif';g.fillText('airline',128,172);g.strokeStyle='#5ab0ff';g.lineWidth=7;g.beginPath();g.moveTo(40,92);g.quadraticCurveTo(128,30,216,92);g.stroke()})}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m)};
+for(const k of[-1,1])emblem(CX+k*.1,3.65,CZ-5,1.1,k*Math.PI/2);
+/* 前脚・搭乗扉とタラップ */
+beam([CX,1.55,CZ+3.3],[CX,.3,CZ+3.3],.08,MT);for(const k of[-1,1]){const wh=put(new THREE.CylinderGeometry(.28,.28,.14,20),DK,CX+k*.14,.3,CZ+3.3);wh.rotation.z=Math.PI/2}
+box(CX-1.2,1.75,CZ+2.5,.06,1.35,.8,MT);for(let i=0;i<5;i++)box(CX-1.45-i*.27,1.5-i*.33,CZ+2.5,.3,.08,.85,MT);beam([CX-1.3,2.5,CZ+2.95],[CX-2.6,1.2,CZ+2.95],.03,0xf2c200);
+solids.push([CX-2.8,CX+1.3,0,3,CZ-5.7,CZ+5.4]);solids.push([CX+1.3,CX+2,0,1,CZ-1.8,CZ-1]);
+/* 柵と看板 */
+for(let z=CZ-11;z<=CZ+11;z+=2)box(CX+6.8,0,z,.1,1.1,.1,MT,true);box(CX+6.8,1,CZ,.08,.08,22,MT);
+for(const x of[-3,3])box(CX+x,0,CZ+11.6,.14,2,.14,MT,true);sign('WERK airline 駐機場',CX,2.35,CZ+11.6,7,.8,0,'#14306b','#fff');sign('星野製作所グループ',CX,1.75,CZ+11.62,4,.35,0,'#fff','#14306b')}
 /* 軽量化1: 照明は3個だけにして、プレイヤーに付いて動かす */
 const extra=[];S.traverse(o=>{if(o.isPointLight&&!lights.slice(0,3).includes(o))extra.push(o)});extra.forEach(o=>o.parent.remove(o));lights.length=Math.min(lights.length,3);
 /* 軽量化2: 物を階ごとに分け、同じ素材は1つにまとめる */
@@ -852,7 +882,7 @@ let wantSound=true;
 big('見学する','#14213d',()=>start(false));big('停電モード(ホラー)','#7a1010',()=>start(true));
 const snd=big('音:あり','transparent',()=>{wantSound=!wantSound;snd.textContent=wantSound?'音:あり':'音:なし'});
 line('ドラッグで見回し、右下のボタンで移動。扉はタップか「扉を開ける」。停電中の化け物からは、走るか、緑の札の場所に隠れて逃げます。','max-width:420px;font-size:12px;line-height:1.7');
-line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-8','font-size:11px;opacity:.6');
+line('注意:停電モードには、大きな音と驚かせる演出があります。','font-size:12px;color:#ffb4b4');line('版 12/27-9','font-size:11px;opacity:.6');
 V.append(ttl);
 function openTitle(){if(blackout)setDark(false);titled=true;mapOpen=true;hidden=null;veil.style.display='none';running=false;for(const k in keys)keys[k]=0;px=0;py=0;pz=34;yaw=0;pitch=.3;ttl.style.display='flex'}
 {const b=document.createElement('button');b.textContent='タイトル';b.onclick=openTitle;document.getElementById('tm').append(b)}
